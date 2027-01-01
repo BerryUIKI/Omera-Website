@@ -1,14 +1,25 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-omera-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Omera — local asset manager and prompt studio for AI-generated images</title>
-  <meta name="description" content="Omera indexes 100,000+ AI-generated images locally, reads the prompt and parameters out of each file, and hands the workflow back to ComfyUI or WebUI. Windows, macOS and Linux. Apache-2.0, offline by default." />
+  <meta name="description" content="Omera indexes 100,000+ AI-generated images locally, reads the prompt and parameters out of each file, and hands the workflow back to ComfyUI or WebUI. With omera-cli and MCP for scripts and agents. Windows, macOS and Linux. Apache-2.0, offline by default." />
   <meta name="keywords" content="AIGC asset manager, AI image organizer, ComfyUI workflow manager, Stable Diffusion prompt inspector, local photo organizer, offline prompt database, WebUI PNG info viewer, AI prompt manager, AI art library" />
   <meta name="author" content="BerryUIKI" />
   <link rel="canonical" href="https://omera.cuevell.com/" />
-  <meta name="theme-color" content="#0B0B0E" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FAFAFA" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111" />
+  <script>
+    /* Resolve appearance before first paint so the page never flashes the wrong theme. */
+    (function () {
+      try {
+        var saved = localStorage.getItem("omera_site_theme");
+        var dark = saved === "dark" || (saved !== "light" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.omeraTheme = dark ? "dark" : "light";
+      } catch (error) { /* storage blocked: keep the light default */ }
+    })();
+  </script>
 
   <!-- Open Graph / social. The identity asks for a 1200 × 630 PNG, never an SVG. -->
   <meta property="og:type" content="website" />
@@ -17,13 +28,13 @@
   <meta property="og:image" content="assets/og/omera-link-card.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="The Omera lockup above the sentence: Your AI image library, kept on your own disk." />
+  <meta property="og:image:alt" content="The white Omera wordmark and the jade F1 facet on deep jade, above the line: Build on what you create." />
   <meta property="og:url" content="https://omera.cuevell.com/" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Omera — local asset manager and prompt studio" />
   <meta name="twitter:description" content="Indexes 100,000+ generated images on your own disk, reads every prompt, and hands the workflow back to ComfyUI." />
   <meta name="twitter:image" content="assets/og/omera-link-card.png" />
-  <meta name="twitter:image:alt" content="The Omera lockup above the sentence: Your AI image library, kept on your own disk." />
+  <meta name="twitter:image:alt" content="The white Omera wordmark and the jade F1 facet on deep jade, above the line: Build on what you create." />
 
   <script type="application/ld+json">
   {
@@ -32,18 +43,20 @@
       {
         "@type": "SoftwareApplication",
         "name": "Omera",
+        "alternateName": "Omera by BerryUIKI",
         "applicationCategory": "DesignApplication, MultimediaApplication",
         "operatingSystem": "Windows 10, Windows 11, macOS 11+, Linux",
-        "softwareVersion": "1.1.0",
+        "softwareVersion": "1.2.0",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
-        "description": "Local-first desktop asset manager for AI-generated images. Reads prompt and generation parameters from Stable Diffusion WebUI, ComfyUI, NovelAI, Fooocus and InvokeAI metadata, rebuilds ComfyUI workflows from a dragged image, and indexes 100,000+ files in a local SQLite database with no cloud dependency.",
+        "description": "Local-first desktop asset manager and prompt studio for AI-generated images. Reads prompt and generation parameters from Stable Diffusion WebUI, ComfyUI, NovelAI, Fooocus and InvokeAI metadata, rebuilds ComfyUI workflows from a dragged image, hands workflows back to WebUI, and indexes 100,000+ files in a local SQLite database with no cloud dependency. omera-cli and its stdio MCP server open the same library from scripts and agents.",
         "featureList": [
           "Prompt and generation parameter inspection from PNGInfo, ComfyUI graphs and EXIF",
           "ComfyUI workflow node graph reconstruction from a dragged image",
           "Virtualised gallery for 100,000+ images backed by SQLite",
-          "Burst stacking, folder tags, Smart Folders and 1-5 star ratings",
-          "On-device CLIP and SigLIP semantic search, local WD14 auto-tagging",
+          "Burst stacking, folder tags, Smart Folders and five-star ratings with half-star steps",
+          "On-device CLIP and SigLIP 2 semantic search, local WD14 auto-tagging",
+          "omera-cli and a least-privilege stdio MCP server over the same library",
           "S3 and WebDAV snapshot backup with upload-only media mirroring"
         ],
         "url": "https://omera.cuevell.com/",
@@ -65,7 +78,7 @@
             "name": "What happens to an existing folder when it is added to Omera?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "External Link references the folder in place and copies nothing. Omera never moves or rewrites a source file. Imported media and the database live under the application data directory."
+              "text": "External Link references the folder in place and copies nothing. Omera never moves or rewrites a source file unless you ask it to move or trash one. Imported media and the database live under the application data directory."
             }
           },
           {
@@ -83,6 +96,14 @@
               "@type": "Answer",
               "text": "Omera is Apache-2.0. There is no paid tier, no subscription and no telemetry."
             }
+          },
+          {
+            "@type": "Question",
+            "name": "Can scripts and agents use my library?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. omera-cli opens the same library from a terminal with --json output and stable exit codes, and omera-cli mcp serves a least-privilege stdio Model Context Protocol endpoint. Neither needs the desktop app to be running."
+            }
           }
         ]
       }
@@ -92,7 +113,7 @@
 
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png" />
-  <!-- Two layers, exactly like the application: the token file first, then the site sheet. -->
+  <!-- Two layers: the token file first, then the site sheet. -->
   <link rel="stylesheet" href="assets/tokens.css" />
   <link rel="stylesheet" href="assets/site.css" />
 </head>
@@ -101,9 +122,10 @@
   <header class="site-header">
     <div class="shell">
       <a class="brand-lockup" href="#top" aria-label="Omera">
-        <img src="assets/logos/omera-primary-on-dark.svg" alt="Omera" width="95" height="20" />
+        <img class="theme-light" src="assets/logos/omera-wordmark.svg" alt="Omera" width="95" height="24" />
+        <img class="theme-dark" src="assets/logos/omera-wordmark-reverse.svg" alt="Omera" width="95" height="24" />
       </a>
-      <span class="version-chip" id="versionChip">v1.1.0</span>
+      <span class="version-chip" id="versionChip">v1.2.0</span>
 
       <nav class="site-nav" aria-label="Sections">
         <a href="#studio" data-i18n="nav.studio">Studio</a>
@@ -116,7 +138,7 @@
       <div class="header-actions">
         <div class="lang">
           <button class="btn btn-secondary" id="langButton" aria-haspopup="true" aria-expanded="false" aria-controls="langMenu">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9s-1.3 6.6-3.8 9c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9s-1.3 6.6-3.8 9c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3z"/></svg>
             <span id="langLabel">English</span>
           </button>
           <div class="lang-menu" id="langMenu" role="menu" aria-labelledby="langButton">
@@ -130,11 +152,15 @@
             <button class="lang-option" role="menuitemradio" aria-checked="false" data-lang="es" onclick="setLang('es')">Español <span>es</span></button>
           </div>
         </div>
-        <a class="btn btn-ghost" href="https://github.com/BerryUIKI/Omera" target="_blank" rel="noopener" aria-label="Omera on GitHub">
+        <button class="btn btn-ghost" id="themeButton" type="button" aria-pressed="false" aria-label="Switch light or dark appearance" title="Switch light or dark appearance" onclick="toggleTheme()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+          <span class="sr-only" data-i18n="theme.toggle">Switch light or dark appearance</span>
+        </button>
+        <a class="btn btn-ghost header-github" href="https://github.com/BerryUIKI/Omera" target="_blank" rel="noopener" aria-label="Omera on GitHub">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
         </a>
         <a class="btn btn-primary" href="#download">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2v10.2M12 14.4 8.1 10.5M12 14.4l3.9-3.9M4.6 17.4v1.1a1.6 1.6 0 0 0 1.6 1.6h11.6a1.6 1.6 0 0 0 1.6-1.6v-1.1"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2v10.2M12 14.4 8.1 10.5M12 14.4l3.9-3.9M4.6 17.4v1.1a1.6 1.6 0 0 0 1.6 1.6h11.6a1.6 1.6 0 0 0 1.6-1.6v-1.1"/></svg>
           <span data-i18n="header.download">Download</span>
         </a>
       </div>
@@ -145,22 +171,22 @@
     <section class="hero">
       <div class="shell">
         <p class="hero-meta t-mono-ui">
-          <span data-i18n="hero.eyebrow">Local-first · Apache-2.0</span>
-          <span class="dot" aria-hidden="true"></span>
-          <span id="heroVersion">v1.1.0</span>
+          <span data-i18n="hero.eyebrow">Omera by BerryUIKI</span>
           <span class="dot" aria-hidden="true"></span>
           <span data-i18n="hero.meta">Windows · macOS · Linux</span>
+          <span class="dot" aria-hidden="true"></span>
+          <span id="heroVersion">v1.2.0</span>
         </p>
 
-        <h1 class="t-display-1" data-i18n="hero.title">Your AI image library, kept on your own disk.</h1>
+        <h1 class="t-display-lg" data-i18n="hero.title">Build on what you create.</h1>
 
-        <p class="hero-lede t-body-1" data-i18n="hero.lede">
-          Omera indexes 100,000 generated images across ComfyUI, WebUI, NovelAI, Fooocus and InvokeAI, reads the prompt and parameters out of every file it finds, and hands the workflow back to the tool that made it. Nothing leaves the machine.
+        <p class="hero-lede t-body-lg" data-i18n="hero.lede">
+          Omera indexes 100,000 generated images across ComfyUI, WebUI, NovelAI, Fooocus and InvokeAI, reads the prompt and parameters out of every file it finds, and hands the workflow back to the tool that made it. Keep several libraries, work offline, and let omera-cli or an MCP agent organize the same library from a script. Nothing leaves the machine.
         </p>
 
         <div class="hero-actions">
-          <a class="btn btn-primary" id="smartDownload" href="https://github.com/BerryUIKI/Omera/releases/latest" onclick="handleSmartDownload(event)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2v10.2M12 14.4 8.1 10.5M12 14.4l3.9-3.9M4.6 17.4v1.1a1.6 1.6 0 0 0 1.6 1.6h11.6a1.6 1.6 0 0 0 1.6-1.6v-1.1"/></svg>
+          <a class="btn btn-priority" id="smartDownload" href="https://github.com/BerryUIKI/Omera/releases/latest" onclick="handleSmartDownload(event)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2v10.2M12 14.4 8.1 10.5M12 14.4l3.9-3.9M4.6 17.4v1.1a1.6 1.6 0 0 0 1.6 1.6h11.6a1.6 1.6 0 0 0 1.6-1.6v-1.1"/></svg>
             <span id="smartDownloadLabel" data-i18n="hero.download">Download</span>
           </a>
           <a class="btn btn-secondary" href="#download" data-i18n="hero.all">All platforms and formats</a>
@@ -170,11 +196,12 @@
           <span data-i18n="hero.platforms">Windows x64 · macOS Apple Silicon · Linux x64 · no Intel macOS build</span>
         </p>
 
-        <figure class="shot is-specimen" id="studio">
-          <img src="assets/shots/studio-dark.svg" width="1440" height="900" alt="Omera studio window: sidebar of folders, a waterfall gallery of generated images with one tile selected by a cyan ring, and the inspector showing the selected image's prompt, model, sampler, steps, CFG and seed." />
+        <figure class="shot" id="studio">
+          <img class="theme-light" src="assets/shots/studio-light.webp" width="3200" height="2048" alt="Omera studio in the Jade light theme: a sidebar of library views and folders, a waterfall gallery of generated images with one tile marked by a jade edge and check mark, and the inspector showing the selected image's prompt, model, sampler, steps, CFG and seed." />
+          <img class="theme-dark" src="assets/shots/studio-dark.webp" width="3200" height="2048" alt="Omera studio in the Jade dark theme: a sidebar of library views and folders, a waterfall gallery of generated images with one tile marked by a jade edge and check mark, and the inspector showing the selected image's prompt, model, sampler, steps, CFG and seed." />
           <figcaption class="shot-caption">
-            <span class="t-mono-ui" data-i18n="studio.caption">Gallery · inspector · selection ring</span>
-            <a class="t-mono-ui" style="color: var(--om-signal-action)" href="assets/shots/models-dark.svg" data-i18n="studio.quiet">Model Manager →</a>
+            <span class="t-mono-ui" data-i18n="studio.caption">Studio · Jade theme</span>
+            <a class="t-mono-ui" href="#features" data-i18n="studio.link">Explore the features →</a>
           </figcaption>
         </figure>
       </div>
@@ -184,50 +211,50 @@
       <div class="shell">
         <div class="section-head">
           <p class="t-overline" data-i18n="features.overline">Capability</p>
-          <h2 class="t-display-2" data-i18n="features.title">Six things the library does</h2>
-          <p class="t-body-1" data-i18n="features.sub">All of them on your disk. The application ships as signed installers for three platforms and runs without a network connection.</p>
+          <h2 class="t-display-md" data-i18n="features.title">Six things the library does</h2>
+          <p class="t-body-1" data-i18n="features.sub">All of them on your disk. Signed installers for three platforms, signed omera-cli archives for the same three, and no network connection needed to run.</p>
         </div>
 
         <div class="feature-grid">
           <article class="feature">
-            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v11H3zM14 3h7v6h-7zM3 18h7v3H3zM14 13h7v8h-7z"/></svg></span>
+            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v11H3zM14 3h7v6h-7zM3 18h7v3H3zM14 13h7v8h-7z"/></svg></span>
             <h3 data-i18n="features.f1.title">A gallery for large libraries</h3>
             <p data-i18n="features.f1.desc">A virtual grid over an indexed SQLite database. 143.55 ms to a usable gallery at 50,000 images, and no main-thread long tasks during a scrollbar drag. Cards keep their width; the grid adds columns.</p>
             <p class="feature-meta" data-i18n="features.f1.meta">50,000 images · 143.55 ms</p>
           </article>
 
           <article class="feature">
-            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15.4 15.4 20.4 20.4M10.6 17a6.4 6.4 0 1 0 0-12.8 6.4 6.4 0 0 0 0 12.8"/></svg></span>
+            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15.4 15.4 20.4 20.4M10.6 17a6.4 6.4 0 1 0 0-12.8 6.4 6.4 0 0 0 0 12.8"/></svg></span>
             <h3 data-i18n="features.f2.title">Prompt and parameter recovery</h3>
             <p data-i18n="features.f2.desc">Positive and negative prompts, model hash, sampler, steps, CFG and seed, read from PNGInfo, ComfyUI graphs, EXIF, NovelAI signatures and .txt sidecars. Copy any token in one click.</p>
             <p class="feature-meta" data-i18n="features.f2.meta">7 parsers · lossless</p>
           </article>
 
           <article class="feature">
-            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 12a7.4 7.4 0 0 1 12.6-5.3M17.4 3.6v3.3h-3.3M19.4 12a7.4 7.4 0 0 1-12.6 5.3M6.6 20.4v-3.3h3.3"/></svg></span>
+            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 12a7.4 7.4 0 0 1 12.6-5.3M17.4 3.6v3.3h-3.3M19.4 12a7.4 7.4 0 0 1-12.6 5.3M6.6 20.4v-3.3h3.3"/></svg></span>
             <h3 data-i18n="features.f3.title">Workflow back to ComfyUI</h3>
             <p data-i18n="features.f3.desc">Drag a card onto the ComfyUI canvas and the node graph is rebuilt from the image's own metadata. Drop it into WebUI PNG Info instead and the parameters come back the same way.</p>
             <p class="feature-meta" data-i18n="features.f3.meta">native drag-and-drop</p>
           </article>
 
           <article class="feature">
-            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 11.1V5.6a1.8 1.8 0 0 1 1.8-1.8h5.5c.5 0 .9.2 1.3.5l7.3 7.3a1.5 1.5 0 0 1 0 2.1l-5.6 5.6a1.5 1.5 0 0 1-2.1 0L4.3 12.4a1.8 1.8 0 0 1-.5-1.3zM8.4 8.4h.01"/></svg></span>
+            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 11.1V5.6a1.8 1.8 0 0 1 1.8-1.8h5.5c.5 0 .9.2 1.3.5l7.3 7.3a1.5 1.5 0 0 1 0 2.1l-5.6 5.6a1.5 1.5 0 0 1-2.1 0L4.3 12.4a1.8 1.8 0 0 1-.5-1.3zM8.4 8.4h.01"/></svg></span>
             <h3 data-i18n="features.f4.title">Stacks, tags and Smart Folders</h3>
-            <p data-i18n="features.f4.desc">Bursts collapse into poker-deck stacks with a chosen cover. Tags attach to folders with opt-in inheritance. Smart Folders are saved queries with live sidebar counts.</p>
-            <p class="feature-meta" data-i18n="features.f4.meta">schema v21 · append-only migrations</p>
+            <p data-i18n="features.f4.desc">Bursts collapse into poker-deck stacks with a chosen cover. Tags attach to folders with opt-in inheritance. Smart Folders are saved queries with live sidebar counts. Ratings run from zero to five with half-star steps.</p>
+            <p class="feature-meta" data-i18n="features.f4.meta">schema v30 · append-only migrations</p>
           </article>
 
           <article class="feature">
-            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.9 12.6 8.4 17.1 10 12.6 11.6 11 16.1 9.4 11.6 4.9 10 9.4 8.4zM17.6 14.6 18.4 16.7 20.5 17.5 18.4 18.3 17.6 20.4 16.8 18.3 14.7 17.5 16.8 16.7z"/></svg></span>
+            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.9 12.6 8.4 17.1 10 12.6 11.6 11 16.1 9.4 11.6 4.9 10 9.4 8.4zM17.6 14.6 18.4 16.7 20.5 17.5 18.4 18.3 17.6 20.4 16.8 18.3 14.7 17.5 16.8 16.7z"/></svg></span>
             <h3 data-i18n="features.f5.title">Search that runs on the machine</h3>
-            <p data-i18n="features.f5.desc">CLIP and SigLIP embeddings run through ONNX Runtime on-device, and WD14 auto-tagging is local too. Semantic search and tagging keep working with the Wi-Fi off.</p>
+            <p data-i18n="features.f5.desc">CLIP and SigLIP 2 embeddings run through ONNX Runtime on-device, and WD14 auto-tagging is local too. Similarity search, the LoRA catalog and the Model Manager keep working with the Wi-Fi off.</p>
             <p class="feature-meta" data-i18n="features.f5.meta">ONNX Runtime · no network</p>
           </article>
 
           <article class="feature">
-            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7v5c0 5 9 9 9 9s9-4 9-9V7zM12 8v5M12 16h.01"/></svg></span>
+            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7v5c0 5 9 9 9 9s9-4 9-9V7zM12 8v5M12 16h.01"/></svg></span>
             <h3 data-i18n="features.f6.title">Files stay where they are</h3>
-            <p data-i18n="features.f6.desc">External Link references a folder in place and copies nothing. The Managed Vault and the AIGC Pipeline take only what you import. Snapshot backups travel to S3 or WebDAV as VACUUM INTO files.</p>
+            <p data-i18n="features.f6.desc">External Link references a folder in place and copies nothing. The Managed Vault and the AIGC Pipeline take only what you import. Snapshot backups travel to S3 or WebDAV as VACUUM INTO files, and every file operation is journaled.</p>
             <p class="feature-meta" data-i18n="features.f6.meta">none of your files are rewritten</p>
           </article>
         </div>
@@ -255,8 +282,8 @@
       <div class="shell">
         <div class="section-head">
           <p class="t-overline" data-i18n="download.overline">Release</p>
-          <h2 class="t-display-2" data-i18n="download.title">Download Omera</h2>
-          <p class="t-body-1" data-i18n="download.sub">Signed installers for three platforms. Every installer has a .minisig signature beside it. Intel macOS and a portable ZIP are not published.</p>
+          <h2 class="t-display-md" data-i18n="download.title">Download Omera</h2>
+          <p class="t-body-1" data-i18n="download.sub">Signed installers for three platforms, each with a .minisig signature beside it. Intel macOS and a portable ZIP are not published.</p>
         </div>
 
         <div class="download-grid">
@@ -317,7 +344,21 @@
 
         <div class="release-note">
           <div class="meta">
-            <strong id="releaseTitle">Omera v1.1.0</strong>
+            <strong data-i18n="download.cliTitle">omera-cli and MCP</strong>
+            <span class="t-mono-ui" data-i18n="download.cliDesc">A command-line and stdio MCP server that open the same library without the app running. Signed archives for Windows, macOS and Linux ship with every release.</span>
+          </div>
+          <div class="download-more">
+            <a class="btn btn-secondary" id="cliDownload" href="https://github.com/BerryUIKI/Omera/releases/latest" onclick="handleCliDownload(event, this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2v10.2M12 14.4 8.1 10.5M12 14.4l3.9-3.9M4.6 17.4v1.1a1.6 1.6 0 0 0 1.6 1.6h11.6a1.6 1.6 0 0 0 1.6-1.6v-1.1"/></svg>
+              <span data-i18n="download.cliDownload">Download omera-cli</span>
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/BerryUIKI/Omera/blob/main/docs/CLI.md" target="_blank" rel="noopener" data-i18n="download.cliGuide">CLI and MCP guide</a>
+          </div>
+        </div>
+
+        <div class="release-note">
+          <div class="meta">
+            <strong id="releaseTitle">Omera v1.2.0</strong>
             <span class="t-mono-ui" id="releaseMeta">Tauri 2 · Rust · Vue 3.5 · SQLite</span>
           </div>
           <a class="btn btn-secondary" href="https://github.com/BerryUIKI/Omera/releases/latest" target="_blank" rel="noopener" data-i18n="download.notes">Release notes</a>
@@ -329,21 +370,24 @@
       <div class="shell">
         <div class="section-head">
           <p class="t-overline" data-i18n="arch.overline">Implementation</p>
-          <h2 class="t-display-2" data-i18n="arch.title">How it is built</h2>
-          <p class="t-body-1" data-i18n="arch.sub">A Tauri 2 shell, thin IPC adapters, and a Rust workspace of six crates. Business logic does not live in the shell, and the frontend never blocks on the filesystem.</p>
+          <h2 class="t-display-md" data-i18n="arch.title">How it is built</h2>
+          <p class="t-body-1" data-i18n="arch.sub">A Tauri 2 shell, thin IPC adapters, and a Rust workspace of nine crates. Business logic does not live in the shell, the frontend never blocks on the filesystem, and omera-cli opens the same SQLite library on its own.</p>
         </div>
 
         <div class="split">
           <div class="panel">
             <h3 class="t-title-3" data-i18n="arch.layers">Layers</h3>
-            <p data-i18n="arch.layersDesc">Each row is a crate or directory, and the text beside it is what it owns. 167 typed commands cross the IPC boundary.</p>
+            <p data-i18n="arch.layersDesc">Each row is a crate or directory, and the text beside it is what it owns. 215 typed commands cross the IPC boundary.</p>
             <div class="layer-list t-mono">
               <div class="layer"><span class="path">crates/omera-metadata</span><span class="role">PNGInfo · ComfyUI · EXIF · video</span></div>
               <div class="layer"><span class="path">crates/omera-scan</span><span class="role">walk · thumbnails · export</span></div>
               <div class="layer"><span class="path">crates/omera-storage</span><span class="role">SQLite · queries · backups</span></div>
               <div class="layer"><span class="path">crates/omera-domain</span><span class="role">DTOs · search grammar · stacking</span></div>
-              <div class="layer"><span class="path">crates/omera-clip</span><span class="role">CLIP / SigLIP embeddings</span></div>
+              <div class="layer"><span class="path">crates/omera-clip</span><span class="role">CLIP / SigLIP 2 embeddings</span></div>
               <div class="layer"><span class="path">crates/omera-tagger</span><span class="role">WD14 ONNX inference</span></div>
+              <div class="layer"><span class="path">crates/omera-comfy</span><span class="role">ComfyUI monitor · upload · WebSocket</span></div>
+              <div class="layer"><span class="path">crates/omera-eagle</span><span class="role">read-only Eagle .library import</span></div>
+              <div class="layer"><span class="path">crates/omera-cli</span><span class="role">CLI · stdio MCP · manifests</span></div>
               <div class="layer"><span class="path">src/</span><span class="role">Vue 3 · TypeScript · virtual grid</span></div>
             </div>
           </div>
@@ -357,11 +401,13 @@
               <div class="shortcut"><span data-i18n="shortcuts.sidebar">Sidebar</span><kbd>B</kbd></div>
               <div class="shortcut"><span data-i18n="shortcuts.inspector">Inspector</span><kbd>I</kbd></div>
               <div class="shortcut"><span data-i18n="shortcuts.search">Search</span><kbd>/</kbd></div>
-              <div class="shortcut"><span data-i18n="shortcuts.rating">Rating</span><kbd>1 – 5</kbd></div>
+              <div class="shortcut"><span data-i18n="shortcuts.rating">Rating</span><kbd>0 – 5</kbd></div>
+              <div class="shortcut"><span data-i18n="shortcuts.favorite">Favourite</span><kbd>F</kbd></div>
               <div class="shortcut"><span data-i18n="shortcuts.group">Merge stacks</span><kbd>Ctrl G</kbd></div>
               <div class="shortcut"><span data-i18n="shortcuts.unstack">Unstack</span><kbd>Ctrl ⇧ G</kbd></div>
               <div class="shortcut"><span data-i18n="shortcuts.selectStack">Stack cover</span><kbd>Alt S</kbd></div>
               <div class="shortcut"><span data-i18n="shortcuts.trash">Move to trash</span><kbd>Del</kbd></div>
+              <div class="shortcut"><span data-i18n="shortcuts.help">Shortcut guide</span><kbd>?</kbd></div>
             </div>
           </div>
         </div>
@@ -372,24 +418,28 @@
       <div class="shell">
         <div class="section-head">
           <p class="t-overline" data-i18n="faq.overline">Questions</p>
-          <h2 class="t-display-2" data-i18n="faq.title">Answers</h2>
+          <h2 class="t-display-md" data-i18n="faq.title">Answers</h2>
         </div>
         <div class="faq-list">
           <details class="faq-item">
-            <summary><span data-i18n="faq.q1">Does Omera send my images or prompts anywhere?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <summary><span data-i18n="faq.q1">Does Omera send my images or prompts anywhere?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
             <p data-i18n="faq.a1">No. Scanning, metadata parsing, thumbnails, embeddings and the database are local. The only network requests are the ones you start: a Civitai lookup, a snapshot upload, or an update check.</p>
           </details>
           <details class="faq-item">
-            <summary><span data-i18n="faq.q2">What happens to an existing folder when I add it?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-            <p data-i18n="faq.a2">External Link references the folder in place and copies nothing. Omera never moves or rewrites a source file. Imported media and the index live under the application data directory, and a legacy Berry library is reviewed before anything is imported.</p>
+            <summary><span data-i18n="faq.q2">What happens to an existing folder when I add it?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <p data-i18n="faq.a2">External Link references the folder in place and copies nothing. Omera never moves or rewrites a source file unless you ask it to move or trash one. Imported media and the index live under the application data directory, and a legacy Berry library is reviewed before anything is imported.</p>
           </details>
           <details class="faq-item">
-            <summary><span data-i18n="faq.q3">Does the gallery slow down at 50,000 images?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <summary><span data-i18n="faq.q3">Does the gallery slow down at 50,000 images?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
             <p data-i18n="faq.a3">No. The gallery renders from the SQLite index before any filesystem reconciliation, and only visible tiles are decoded. Measured: 143.55 ms to a usable gallery at 50,000 images, with zero main-thread long tasks during a rapid scrollbar drag.</p>
           </details>
           <details class="faq-item">
-            <summary><span data-i18n="faq.q4">Is it free, and what is the licence?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-            <p data-i18n="faq.a4">Omera is Apache-2.0, with no paid tier, no subscription and no telemetry. The source, the brand assets and the fonts are in the repository; the fonts travel under the SIL Open Font Licence.</p>
+            <summary><span data-i18n="faq.q4">Is it free, and what is the licence?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <p data-i18n="faq.a4">Omera is Apache-2.0, with no paid tier, no subscription and no telemetry. The source, the brand identity and the fonts are in the repository; Manrope, Geist and Geist Mono travel under the SIL Open Font Licence.</p>
+          </details>
+          <details class="faq-item">
+            <summary><span data-i18n="faq.q5">Can scripts and agents use my library?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <p data-i18n="faq.a5">Yes. omera-cli opens the same library from a terminal with --json output and stable exit codes, and omera-cli mcp serves a least-privilege stdio Model Context Protocol endpoint. Neither needs the desktop app to be running.</p>
           </details>
         </div>
       </div>
@@ -400,8 +450,9 @@
     <div class="shell">
       <div class="footer-grid">
         <div class="lockup">
-          <img src="assets/logos/omera-wordmark-on-dark.svg" alt="omera" width="120" height="24" />
-          <p class="t-body-2 ink-muted" data-i18n="footer.tagline">A local asset manager and prompt studio for AI-generated images.</p>
+          <img class="theme-light" src="assets/logos/omera-credit.svg" alt="Omera by BerryUIKI" width="243" height="42" />
+          <img class="theme-dark" src="assets/logos/omera-credit-reverse.svg" alt="Omera by BerryUIKI" width="243" height="42" />
+          <p class="t-body-sm ink-muted" data-i18n="footer.tagline">A local asset manager and prompt studio for AI-generated images.</p>
         </div>
         <div class="footer-col">
           <span class="t-overline" data-i18n="footer.product">Product</span>
@@ -424,9 +475,9 @@
           <a href="https://github.com/BerryUIKI/Omera/tree/main/licences" target="_blank" rel="noopener" data-i18n="footer.fonts">Font licences</a>
         </div>
       </div>
-      <div class="footer-legal t-mono-ui" style="opacity: 0.4">
-        <span data-i18n="footer.legalLine">Local-first · Lossless metadata · Apache-2.0.</span>
-        <span>© 2026 BerryUIKI</span>
+      <div class="footer-legal">
+        <span data-i18n="footer.legalLine">Build on what you create · Local-first · Apache-2.0.</span>
+        <span>© 2027 BerryUIKI</span>
       </div>
     </div>
   </footer>
@@ -434,31 +485,32 @@
   <div class="toast" id="toast" role="status" aria-live="polite">
     <div class="body">
       <strong id="toastTitle">Download started</strong>
-      <span class="t-mono-ui" id="toastFile">Omera_1.1.0_x64_en-US.msi</span>
+      <span class="t-mono-ui" id="toastFile">Omera_1.2.0_x64_en-US.msi</span>
     </div>
     <button class="close" type="button" onclick="hideToast()" aria-label="Dismiss">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.2 6.2 17.8 17.8M17.8 6.2 6.2 17.8"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.2 6.2 17.8 17.8M17.8 6.2 6.2 17.8"/></svg>
     </button>
   </div>
 
   <script>
     /* Seven locales, same strings as the README and the application's own
-     * catalogue. The voice is the brand's: no exclamation marks, no emoji,
-     * numbers instead of adjectives (docs/brand/BRAND_GUIDELINES.md §5). */
+     * catalogue. The voice follows Omera Brand Identity 1.0: direct, no
+     * exclamation marks, no emoji, numbers instead of adjectives. */
     const STRINGS = {
       en: {
         "nav.studio": "Studio", "nav.features": "Features", "nav.download": "Download",
         "nav.architecture": "Architecture", "nav.faq": "FAQ",
-        "header.download": "Download", "lang.title": "Display language",
-        "hero.eyebrow": "Local-first · Apache-2.0", "hero.meta": "Windows · macOS · Linux",
-        "hero.title": "Your AI image library, kept on your own disk.",
-        "hero.lede": "Omera indexes 100,000 generated images across ComfyUI, WebUI, NovelAI, Fooocus and InvokeAI, reads the prompt and parameters out of every file it finds, and hands the workflow back to the tool that made it. Nothing leaves the machine.",
+        "header.download": "Download", "theme.toggle": "Switch light or dark appearance",
+        "lang.title": "Display language",
+        "hero.eyebrow": "Omera by BerryUIKI", "hero.meta": "Windows · macOS · Linux",
+        "hero.title": "Build on what you create.",
+        "hero.lede": "Omera indexes 100,000 generated images across ComfyUI, WebUI, NovelAI, Fooocus and InvokeAI, reads the prompt and parameters out of every file it finds, and hands the workflow back to the tool that made it. Keep several libraries, work offline, and let omera-cli or an MCP agent organize the same library from a script. Nothing leaves the machine.",
         "hero.download": "Download", "hero.all": "All platforms and formats",
         "hero.platforms": "Windows x64 · macOS Apple Silicon · Linux x64 · no Intel macOS build",
         "hero.downloadFor": "Download for {os}",
-        "studio.caption": "Gallery · inspector · selection ring", "studio.quiet": "Model Manager →",
+        "studio.caption": "Studio · Jade theme", "studio.link": "Explore the features →",
         "features.overline": "Capability", "features.title": "Six things the library does",
-        "features.sub": "All of them on your disk. The application ships as signed installers for three platforms and runs without a network connection.",
+        "features.sub": "All of them on your disk. Signed installers for three platforms, signed omera-cli archives for the same three, and no network connection needed to run.",
         "features.f1.title": "A gallery for large libraries",
         "features.f1.desc": "A virtual grid over an indexed SQLite database. 143.55 ms to a usable gallery at 50,000 images, and no main-thread long tasks during a scrollbar drag. Cards keep their width; the grid adds columns.",
         "features.f1.meta": "50,000 images · 143.55 ms",
@@ -469,60 +521,68 @@
         "features.f3.desc": "Drag a card onto the ComfyUI canvas and the node graph is rebuilt from the image's own metadata. Drop it into WebUI PNG Info instead and the parameters come back the same way.",
         "features.f3.meta": "native drag-and-drop",
         "features.f4.title": "Stacks, tags and Smart Folders",
-        "features.f4.desc": "Bursts collapse into poker-deck stacks with a chosen cover. Tags attach to folders with opt-in inheritance. Smart Folders are saved queries with live sidebar counts.",
-        "features.f4.meta": "schema v21 · append-only migrations",
+        "features.f4.desc": "Bursts collapse into poker-deck stacks with a chosen cover. Tags attach to folders with opt-in inheritance. Smart Folders are saved queries with live sidebar counts. Ratings run from zero to five with half-star steps.",
+        "features.f4.meta": "schema v30 · append-only migrations",
         "features.f5.title": "Search that runs on the machine",
-        "features.f5.desc": "CLIP and SigLIP embeddings run through ONNX Runtime on-device, and WD14 auto-tagging is local too. Semantic search and tagging keep working with the Wi-Fi off.",
+        "features.f5.desc": "CLIP and SigLIP 2 embeddings run through ONNX Runtime on-device, and WD14 auto-tagging is local too. Similarity search, the LoRA catalog and the Model Manager keep working with the Wi-Fi off.",
         "features.f5.meta": "ONNX Runtime · no network",
         "features.f6.title": "Files stay where they are",
-        "features.f6.desc": "External Link references a folder in place and copies nothing. The Managed Vault and the AIGC Pipeline take only what you import. Snapshot backups travel to S3 or WebDAV as VACUUM INTO files.",
+        "features.f6.desc": "External Link references a folder in place and copies nothing. The Managed Vault and the AIGC Pipeline take only what you import. Snapshot backups travel to S3 or WebDAV as VACUUM INTO files, and every file operation is journaled.",
         "features.f6.meta": "none of your files are rewritten",
         "ecosystem.overline": "Compatibility", "ecosystem.title": "Reads the metadata these tools write",
         "download.overline": "Release", "download.title": "Download Omera",
-        "download.sub": "Signed installers for three platforms. Every installer has a .minisig signature beside it. Intel macOS and a portable ZIP are not published.",
+        "download.sub": "Signed installers for three platforms, each with a .minisig signature beside it. Intel macOS and a portable ZIP are not published.",
         "download.winDesc": "Windows 10 and 11, 64-bit.", "download.macDesc": "macOS 11 Big Sur or later.",
         "download.linuxDesc": "Ubuntu, Debian, Arch and Fedora.", "download.recommended": "recommended",
         "download.allWin": "All Windows assets →", "download.allMac": "All macOS assets →", "download.allLinux": "All Linux assets →",
+        "download.cliTitle": "omera-cli and MCP",
+        "download.cliDesc": "A command-line and stdio MCP server that open the same library without the app running. Signed archives for Windows, macOS and Linux ship with every release.",
+        "download.cliDownload": "Download omera-cli",
+        "download.cliGuide": "CLI and MCP guide",
         "download.notes": "Release notes",
         "arch.overline": "Implementation", "arch.title": "How it is built",
-        "arch.sub": "A Tauri 2 shell, thin IPC adapters, and a Rust workspace of six crates. Business logic does not live in the shell, and the frontend never blocks on the filesystem.",
-        "arch.layers": "Layers", "arch.layersDesc": "Each row is a crate or directory, and the text beside it is what it owns. 167 typed commands cross the IPC boundary.",
+        "arch.sub": "A Tauri 2 shell, thin IPC adapters, and a Rust workspace of nine crates. Business logic does not live in the shell, the frontend never blocks on the filesystem, and omera-cli opens the same SQLite library on its own.",
+        "arch.layers": "Layers", "arch.layersDesc": "Each row is a crate or directory, and the text beside it is what it owns. 215 typed commands cross the IPC boundary.",
         "shortcuts.title": "Keyboard", "shortcuts.desc": "Every action is reachable from the keyboard; nothing is drag-only.",
         "shortcuts.quickLook": "Lightbox", "shortcuts.compare": "Compare", "shortcuts.sidebar": "Sidebar",
         "shortcuts.inspector": "Inspector", "shortcuts.search": "Search", "shortcuts.rating": "Rating",
+        "shortcuts.favorite": "Favourite",
         "shortcuts.group": "Merge stacks", "shortcuts.unstack": "Unstack", "shortcuts.selectStack": "Stack cover",
-        "shortcuts.trash": "Move to trash",
+        "shortcuts.trash": "Move to trash", "shortcuts.help": "Shortcut guide",
         "faq.overline": "Questions", "faq.title": "Answers",
         "faq.q1": "Does Omera send my images or prompts anywhere?",
         "faq.a1": "No. Scanning, metadata parsing, thumbnails, embeddings and the database are local. The only network requests are the ones you start: a Civitai lookup, a snapshot upload, or an update check.",
         "faq.q2": "What happens to an existing folder when I add it?",
-        "faq.a2": "External Link references the folder in place and copies nothing. Omera never moves or rewrites a source file. Imported media and the index live under the application data directory, and a legacy Berry library is reviewed before anything is imported.",
+        "faq.a2": "External Link references the folder in place and copies nothing. Omera never moves or rewrites a source file unless you ask it to move or trash one. Imported media and the index live under the application data directory, and a legacy Berry library is reviewed before anything is imported.",
         "faq.q3": "Does the gallery slow down at 50,000 images?",
         "faq.a3": "No. The gallery renders from the SQLite index before any filesystem reconciliation, and only visible tiles are decoded. Measured: 143.55 ms to a usable gallery at 50,000 images, with zero main-thread long tasks during a rapid scrollbar drag.",
         "faq.q4": "Is it free, and what is the licence?",
-        "faq.a4": "Omera is Apache-2.0, with no paid tier, no subscription and no telemetry. The source, the brand assets and the fonts are in the repository; the fonts travel under the SIL Open Font Licence.",
+        "faq.a4": "Omera is Apache-2.0, with no paid tier, no subscription and no telemetry. The source, the brand identity and the fonts are in the repository; Manrope, Geist and Geist Mono travel under the SIL Open Font Licence.",
+        "faq.q5": "Can scripts and agents use my library?",
+        "faq.a5": "Yes. omera-cli opens the same library from a terminal with --json output and stable exit codes, and omera-cli mcp serves a least-privilege stdio Model Context Protocol endpoint. Neither needs the desktop app to be running.",
         "footer.tagline": "A local asset manager and prompt studio for AI-generated images.",
         "footer.product": "Product", "footer.project": "Project", "footer.legal": "Legal",
         "footer.features": "Features", "footer.download": "Download", "footer.architecture": "Architecture",
         "footer.changelog": "Changelog", "footer.releases": "Releases", "footer.issues": "Issues",
         "footer.contributing": "Contributing", "footer.license": "Apache-2.0 licence",
         "footer.privacy": "Privacy", "footer.fonts": "Font licences",
-        "footer.legalLine": "Local-first · Lossless metadata · Apache-2.0.",
+        "footer.legalLine": "Build on what you create · Local-first · Apache-2.0.",
         "toast.title": "Download started"
       },
       "zh-CN": {
         "nav.studio": "工作台", "nav.features": "功能", "nav.download": "下载",
         "nav.architecture": "技术架构", "nav.faq": "常见问题",
-        "header.download": "下载", "lang.title": "显示语言",
-        "hero.eyebrow": "本地优先 · Apache-2.0", "hero.meta": "Windows · macOS · Linux",
-        "hero.title": "把 AI 图像库留在你自己的硬盘上。",
-        "hero.lede": "Omera 为 ComfyUI、WebUI、NovelAI、Fooocus 与 InvokeAI 产出的十万张图像建立索引，读出每个文件里的提示词与生成参数，并把工作流交还给生成它的工具。数据不离开这台电脑。",
+        "header.download": "下载", "theme.toggle": "切换浅色或深色外观",
+        "lang.title": "显示语言",
+        "hero.eyebrow": "Omera by BerryUIKI", "hero.meta": "Windows · macOS · Linux",
+        "hero.title": "在已有的创作上继续构建。",
+        "hero.lede": "Omera 为 ComfyUI、WebUI、NovelAI、Fooocus 与 InvokeAI 产出的十万张图像建立索引，读出每个文件里的提示词与生成参数，并把工作流交还给生成它的工具。可以同时管理多个素材库、离线使用，也可以让 omera-cli 或 MCP 代理用脚本整理同一个素材库。数据不离开这台电脑。",
         "hero.download": "下载", "hero.all": "全部平台与格式",
         "hero.platforms": "Windows x64 · macOS Apple Silicon · Linux x64 · 不提供 Intel macOS 版本",
         "hero.downloadFor": "下载 {os} 版本",
-        "studio.caption": "画廊 · 检查器 · 选中环", "studio.quiet": "模型管理器 →",
+        "studio.caption": "工作台 · 翡翠主题", "studio.link": "看看有哪些功能 →",
         "features.overline": "能力", "features.title": "图库做的六件事",
-        "features.sub": "全部发生在本机。应用为三个平台提供签名安装包，断网也能运行。",
+        "features.sub": "全部发生在本机。三个平台的签名安装包，同样三个平台的签名 omera-cli 压缩包，断网也能运行。",
         "features.f1.title": "面向大图库的画廊",
         "features.f1.desc": "基于索引式 SQLite 的虚拟网格。五万张图像 143.55 毫秒即可操作，拖动滚动条期间主线程无长任务。卡片宽度固定，列数随窗口变化。",
         "features.f1.meta": "50,000 张 · 143.55 毫秒",
@@ -533,13 +593,13 @@
         "features.f3.desc": "将卡片拖到 ComfyUI 画布上，节点图由图像自身的元数据重建；拖进 WebUI PNG Info 也能同样还原参数。",
         "features.f3.meta": "系统原生拖放",
         "features.f4.title": "堆叠、标签与智能文件夹",
-        "features.f4.desc": "连拍自动折叠为扑克牌式堆叠并可指定封面。标签可挂在文件夹上并按需继承。智能文件夹是保存下来的查询，侧边栏实时显示数量。",
-        "features.f4.meta": "schema v21 · 仅追加迁移",
+        "features.f4.desc": "连拍自动折叠为扑克牌式堆叠并可指定封面。标签可挂在文件夹上并按需继承。智能文件夹是保存下来的查询，侧边栏实时显示数量。评分从零到五星，支持半星。",
+        "features.f4.meta": "schema v30 · 仅追加迁移",
         "features.f5.title": "在本机运行的搜索",
-        "features.f5.desc": "CLIP 与 SigLIP 向量通过 ONNX Runtime 在本机计算，WD14 自动打标同样本地完成。断网时语义搜索与打标照常工作。",
+        "features.f5.desc": "CLIP 与 SigLIP 2 向量通过 ONNX Runtime 在本机计算，WD14 自动打标同样本地完成。相似图搜索、LoRA 目录与模型管理器在断网时照常工作。",
         "features.f5.meta": "ONNX Runtime · 无网络请求",
         "features.f6.title": "文件留在原处",
-        "features.f6.desc": "外部链接就地引用文件夹，不复制任何内容；托管库与 AIGC 管线只接收你导入的文件。快照备份以 VACUUM INTO 文件形式发往 S3 或 WebDAV。",
+        "features.f6.desc": "外部链接就地引用文件夹，不复制任何内容；托管库与 AIGC 管线只接收你导入的文件。快照备份以 VACUUM INTO 文件形式发往 S3 或 WebDAV，文件操作全部记入日志。",
         "features.f6.meta": "不改写任何源文件",
         "ecosystem.overline": "兼容性", "ecosystem.title": "读取这些工具写下的元数据",
         "download.overline": "发行版", "download.title": "下载 Omera",
@@ -547,46 +607,54 @@
         "download.winDesc": "支持 Windows 10 与 11 的 64 位版本。", "download.macDesc": "要求 macOS 11 Big Sur 或更高版本。",
         "download.linuxDesc": "支持 Ubuntu、Debian、Arch 与 Fedora。", "download.recommended": "推荐",
         "download.allWin": "全部 Windows 构件 →", "download.allMac": "全部 macOS 构件 →", "download.allLinux": "全部 Linux 构件 →",
+        "download.cliTitle": "omera-cli 与 MCP",
+        "download.cliDesc": "命令行工具与 stdio MCP 服务器，无需运行桌面应用即可打开同一个素材库。每次发布都附带 Windows、macOS 与 Linux 的签名压缩包。",
+        "download.cliDownload": "下载 omera-cli",
+        "download.cliGuide": "CLI 与 MCP 指南",
         "download.notes": "发行说明",
         "arch.overline": "实现", "arch.title": "它是怎么构建的",
-        "arch.sub": "Tauri 2 外壳、薄 IPC 适配层，以及由六个 crate 组成的 Rust 工作区。业务逻辑不放在外壳里，前端也不会阻塞在文件系统上。",
-        "arch.layers": "分层", "arch.layersDesc": "每一行是一个 crate 或目录，右侧是它负责的内容。共有 167 个带类型的命令经过 IPC 边界。",
+        "arch.sub": "Tauri 2 外壳、薄 IPC 适配层，以及由九个 crate 组成的 Rust 工作区。业务逻辑不放在外壳里，前端也不会阻塞在文件系统上，omera-cli 可以独立打开同一个 SQLite 素材库。",
+        "arch.layers": "分层", "arch.layersDesc": "每一行是一个 crate 或目录，右侧是它负责的内容。共有 215 个带类型的命令经过 IPC 边界。",
         "shortcuts.title": "键盘", "shortcuts.desc": "所有操作都能只靠键盘完成，没有只能拖拽的步骤。",
         "shortcuts.quickLook": "灯箱", "shortcuts.compare": "对比", "shortcuts.sidebar": "侧边栏",
         "shortcuts.inspector": "检查器", "shortcuts.search": "搜索", "shortcuts.rating": "评分",
+        "shortcuts.favorite": "收藏",
         "shortcuts.group": "合并堆叠", "shortcuts.unstack": "解散堆叠", "shortcuts.selectStack": "设置封面",
-        "shortcuts.trash": "移入回收站",
+        "shortcuts.trash": "移入回收站", "shortcuts.help": "快捷键一览",
         "faq.overline": "问题", "faq.title": "解答",
         "faq.q1": "Omera 会把我的图像或提示词发送出去吗？",
         "faq.a1": "不会。扫描、元数据解析、缩略图、向量计算与数据库都在本机。唯一的网络请求由你发起：Civitai 查询、快照上传或更新检查。",
         "faq.q2": "把已有文件夹加入后，文件会怎样？",
-        "faq.a2": "外部链接就地引用该文件夹，不复制任何内容，Omera 也不会移动或改写源文件。导入的媒体与索引存放在应用数据目录；旧的 Berry 库会先预览，确认后才导入。",
+        "faq.a2": "外部链接就地引用该文件夹，不复制任何内容；除非你要求移动或移入回收站，Omera 不会移动或改写源文件。导入的媒体与索引存放在应用数据目录；旧的 Berry 库会先预览，确认后才导入。",
         "faq.q3": "五万张图像时画廊会变慢吗？",
         "faq.a3": "不会。画廊在文件系统核对之前就从 SQLite 索引渲染，只解码可见的卡片。实测：五万张图像 143.55 毫秒可用，快速拖动滚动条期间主线程无长任务。",
         "faq.q4": "它免费吗？采用什么许可证？",
-        "faq.a4": "Omera 采用 Apache-2.0，没有付费版本、订阅或遥测。源码、品牌资产与字体都在仓库中，字体遵循 SIL Open Font License。",
+        "faq.a4": "Omera 采用 Apache-2.0，没有付费版本、订阅或遥测。源码、品牌标识与字体都在仓库中，Manrope、Geist 与 Geist Mono 字体遵循 SIL Open Font License。",
+        "faq.q5": "脚本和代理可以使用我的素材库吗？",
+        "faq.a5": "可以。omera-cli 能在终端里打开同一个素材库，输出 --json 并返回稳定的退出码；omera-cli mcp 则提供最小权限的 stdio Model Context Protocol 服务。两者都不需要运行桌面应用。",
         "footer.tagline": "面向 AI 生成图像的本地资产管理与提示词工作台。",
         "footer.product": "产品", "footer.project": "项目", "footer.legal": "法律",
         "footer.features": "功能", "footer.download": "下载", "footer.architecture": "技术架构",
         "footer.changelog": "更新日志", "footer.releases": "发行版", "footer.issues": "问题反馈",
         "footer.contributing": "参与贡献", "footer.license": "Apache-2.0 许可证",
         "footer.privacy": "隐私", "footer.fonts": "字体许可",
-        "footer.legalLine": "本地优先 · 无损元数据 · Apache-2.0。",
+        "footer.legalLine": "在已有的创作上继续构建 · 本地优先 · Apache-2.0。",
         "toast.title": "开始下载"
       },
       "zh-TW": {
         "nav.studio": "工作台", "nav.features": "功能", "nav.download": "下載",
         "nav.architecture": "技術架構", "nav.faq": "常見問題",
-        "header.download": "下載", "lang.title": "顯示語言",
-        "hero.eyebrow": "本機優先 · Apache-2.0", "hero.meta": "Windows · macOS · Linux",
-        "hero.title": "把 AI 影像庫留在你自己的硬碟上。",
-        "hero.lede": "Omera 為 ComfyUI、WebUI、NovelAI、Fooocus 與 InvokeAI 產出的十萬張影像建立索引，讀出每個檔案裡的提示詞與生成參數，並把工作流交還給生成它的工具。資料不離開這台電腦。",
+        "header.download": "下載", "theme.toggle": "切換淺色或深色外觀",
+        "lang.title": "顯示語言",
+        "hero.eyebrow": "Omera by BerryUIKI", "hero.meta": "Windows · macOS · Linux",
+        "hero.title": "在既有的創作上繼續建構。",
+        "hero.lede": "Omera 為 ComfyUI、WebUI、NovelAI、Fooocus 與 InvokeAI 產出的十萬張影像建立索引，讀出每個檔案裡的提示詞與生成參數，並把工作流交還給生成它的工具。可以同時管理多個素材庫、離線使用，也可以讓 omera-cli 或 MCP 代理以腳本整理同一個素材庫。資料不離開這台電腦。",
         "hero.download": "下載", "hero.all": "全部平台與格式",
         "hero.platforms": "Windows x64 · macOS Apple Silicon · Linux x64 · 不提供 Intel macOS 版本",
         "hero.downloadFor": "下載 {os} 版本",
-        "studio.caption": "畫廊 · 檢查器 · 選取環", "studio.quiet": "模型管理器 →",
+        "studio.caption": "工作台 · 翡翠主題", "studio.link": "看看有哪些功能 →",
         "features.overline": "能力", "features.title": "圖庫做的六件事",
-        "features.sub": "全部發生在本機。應用為三個平台提供簽章安裝包，斷網也能運作。",
+        "features.sub": "全部發生在本機。三個平台的簽章安裝包，同樣三個平台的簽章 omera-cli 壓縮檔，斷網也能運作。",
         "features.f1.title": "面向大圖庫的畫廊",
         "features.f1.desc": "基於索引式 SQLite 的虛擬網格。五萬張影像 143.55 毫秒即可操作，拖曳捲軸期間主執行緒無長任務。卡片寬度固定，欄數隨視窗變化。",
         "features.f1.meta": "50,000 張 · 143.55 毫秒",
@@ -597,13 +665,13 @@
         "features.f3.desc": "將卡片拖到 ComfyUI 畫布上，節點圖由影像自身的中繼資料重建；拖進 WebUI PNG Info 也能同樣還原參數。",
         "features.f3.meta": "系統原生拖放",
         "features.f4.title": "堆疊、標籤與智慧資料夾",
-        "features.f4.desc": "連拍自動摺疊為撲克牌式堆疊並可指定封面。標籤可掛在資料夾上並按需繼承。智慧資料夾是儲存下來的查詢，側邊欄即時顯示數量。",
-        "features.f4.meta": "schema v21 · 僅追加遷移",
+        "features.f4.desc": "連拍自動摺疊為撲克牌式堆疊並可指定封面。標籤可掛在資料夾上並按需繼承。智慧資料夾是儲存下來的查詢，側邊欄即時顯示數量。評分從零到五星，支援半星。",
+        "features.f4.meta": "schema v30 · 僅追加遷移",
         "features.f5.title": "在本機執行的搜尋",
-        "features.f5.desc": "CLIP 與 SigLIP 向量透過 ONNX Runtime 在本機計算，WD14 自動標註同樣在本機完成。斷網時語意搜尋與標註照常運作。",
+        "features.f5.desc": "CLIP 與 SigLIP 2 向量透過 ONNX Runtime 在本機計算，WD14 自動標註同樣在本機完成。相似圖搜尋、LoRA 目錄與模型管理員在斷網時照常運作。",
         "features.f5.meta": "ONNX Runtime · 無網路請求",
         "features.f6.title": "檔案留在原處",
-        "features.f6.desc": "外部連結就地引用資料夾，不複製任何內容；託管庫與 AIGC 管線只接收你匯入的檔案。快照備份以 VACUUM INTO 檔案形式送往 S3 或 WebDAV。",
+        "features.f6.desc": "外部連結就地引用資料夾，不複製任何內容；託管庫與 AIGC 管線只接收你匯入的檔案。快照備份以 VACUUM INTO 檔案形式送往 S3 或 WebDAV，檔案操作全部記入日誌。",
         "features.f6.meta": "不改寫任何來源檔案",
         "ecosystem.overline": "相容性", "ecosystem.title": "讀取這些工具寫下的中繼資料",
         "download.overline": "發行版", "download.title": "下載 Omera",
@@ -611,46 +679,54 @@
         "download.winDesc": "支援 Windows 10 與 11 的 64 位元版本。", "download.macDesc": "需要 macOS 11 Big Sur 或更新版本。",
         "download.linuxDesc": "支援 Ubuntu、Debian、Arch 與 Fedora。", "download.recommended": "推薦",
         "download.allWin": "全部 Windows 構件 →", "download.allMac": "全部 macOS 構件 →", "download.allLinux": "全部 Linux 構件 →",
+        "download.cliTitle": "omera-cli 與 MCP",
+        "download.cliDesc": "命令列工具與 stdio MCP 伺服器，不必啟動桌面應用程式就能開啟同一個素材庫。每次發行都附帶 Windows、macOS 與 Linux 的簽章壓縮檔。",
+        "download.cliDownload": "下載 omera-cli",
+        "download.cliGuide": "CLI 與 MCP 指南",
         "download.notes": "發行說明",
         "arch.overline": "實作", "arch.title": "它是怎麼構建的",
-        "arch.sub": "Tauri 2 外殼、薄 IPC 轉接層，以及由六個 crate 組成的 Rust 工作區。業務邏輯不放在外殼裡，前端也不會阻塞在檔案系統上。",
-        "arch.layers": "分層", "arch.layersDesc": "每一列是一個 crate 或目錄，右側是它負責的內容。共有 167 個帶型別的指令經過 IPC 邊界。",
+        "arch.sub": "Tauri 2 外殼、薄 IPC 轉接層，以及由九個 crate 組成的 Rust 工作區。業務邏輯不放在外殼裡，前端也不會阻塞在檔案系統上，omera-cli 可以獨立開啟同一個 SQLite 素材庫。",
+        "arch.layers": "分層", "arch.layersDesc": "每一列是一個 crate 或目錄，右側是它負責的內容。共有 215 個帶型別的指令經過 IPC 邊界。",
         "shortcuts.title": "鍵盤", "shortcuts.desc": "所有操作都能只靠鍵盤完成，沒有只能拖曳的步驟。",
         "shortcuts.quickLook": "燈箱", "shortcuts.compare": "對比", "shortcuts.sidebar": "側邊欄",
         "shortcuts.inspector": "檢查器", "shortcuts.search": "搜尋", "shortcuts.rating": "評分",
+        "shortcuts.favorite": "收藏",
         "shortcuts.group": "合併堆疊", "shortcuts.unstack": "解散堆疊", "shortcuts.selectStack": "設定封面",
-        "shortcuts.trash": "移至回收筒",
+        "shortcuts.trash": "移至回收筒", "shortcuts.help": "快速鍵一覽",
         "faq.overline": "問題", "faq.title": "解答",
         "faq.q1": "Omera 會把我的影像或提示詞傳送出去嗎？",
         "faq.a1": "不會。掃描、中繼資料解析、縮圖、向量計算與資料庫都在本機。唯一的網路請求由你發起：Civitai 查詢、快照上傳或更新檢查。",
         "faq.q2": "把既有資料夾加入後，檔案會怎樣？",
-        "faq.a2": "外部連結就地引用該資料夾，不複製任何內容，Omera 也不會移動或改寫來源檔案。匯入的媒體與索引存放在應用程式資料目錄；舊的 Berry 庫會先預覽，確認後才匯入。",
+        "faq.a2": "外部連結就地引用該資料夾，不複製任何內容；除非你要求移動或移入回收筒，Omera 不會移動或改寫來源檔案。匯入的媒體與索引存放在應用程式資料目錄；舊的 Berry 庫會先預覽，確認後才匯入。",
         "faq.q3": "五萬張影像時畫廊會變慢嗎？",
         "faq.a3": "不會。畫廊在檔案系統核對之前就從 SQLite 索引算繪，只解碼可見的卡片。實測：五萬張影像 143.55 毫秒可用，快速拖曳捲軸期間主執行緒無長任務。",
         "faq.q4": "它免費嗎？採用什麼授權？",
-        "faq.a4": "Omera 採用 Apache-2.0，沒有付費版本、訂閱或遙測。原始碼、品牌資產與字型都在倉庫中，字型遵循 SIL Open Font License。",
+        "faq.a4": "Omera 採用 Apache-2.0，沒有付費版本、訂閱或遙測。原始碼、品牌識別與字型都在倉庫中，Manrope、Geist 與 Geist Mono 字型遵循 SIL Open Font License。",
+        "faq.q5": "腳本與代理可以使用我的素材庫嗎？",
+        "faq.a5": "可以。omera-cli 能在終端機裡開啟同一個素材庫，輸出 --json 並回傳穩定的結束碼；omera-cli mcp 則提供最小權限的 stdio Model Context Protocol 服務。兩者都不需要啟動桌面應用程式。",
         "footer.tagline": "面向 AI 生成影像的本機資產管理與提示詞工作台。",
         "footer.product": "產品", "footer.project": "專案", "footer.legal": "法律",
         "footer.features": "功能", "footer.download": "下載", "footer.architecture": "技術架構",
         "footer.changelog": "更新日誌", "footer.releases": "發行版", "footer.issues": "問題回報",
         "footer.contributing": "參與貢獻", "footer.license": "Apache-2.0 授權",
         "footer.privacy": "隱私", "footer.fonts": "字型授權",
-        "footer.legalLine": "本機優先 · 無損中繼資料 · Apache-2.0。",
+        "footer.legalLine": "在既有的創作上繼續建構 · 本機優先 · Apache-2.0。",
         "toast.title": "開始下載"
       },
       ja: {
         "nav.studio": "スタジオ", "nav.features": "機能", "nav.download": "ダウンロード",
         "nav.architecture": "アーキテクチャ", "nav.faq": "よくある質問",
-        "header.download": "ダウンロード", "lang.title": "表示言語",
-        "hero.eyebrow": "ローカル優先 · Apache-2.0", "hero.meta": "Windows · macOS · Linux",
-        "hero.title": "AI 画像のライブラリは、自分のディスクに。",
-        "hero.lede": "Omera は ComfyUI、WebUI、NovelAI、Fooocus、InvokeAI が出力した 10 万点の画像を索引化し、ファイルに書かれたプロンプトと生成パラメータを読み取り、ワークフローを生成元のツールへ返します。データはこの PC から出ません。",
+        "header.download": "ダウンロード", "theme.toggle": "ライト／ダーク表示を切り替え",
+        "lang.title": "表示言語",
+        "hero.eyebrow": "Omera by BerryUIKI", "hero.meta": "Windows · macOS · Linux",
+        "hero.title": "つくったものの上に、さらに築く。",
+        "hero.lede": "Omera は ComfyUI、WebUI、NovelAI、Fooocus、InvokeAI が出力した 10 万点の画像を索引化し、ファイルに書かれたプロンプトと生成パラメータを読み取り、ワークフローを生成元のツールへ返します。複数のライブラリを切り替え、オフラインで使い、omera-cli や MCP エージェントから同じライブラリをスクリプトで整理できます。データはこの PC から出ません。",
         "hero.download": "ダウンロード", "hero.all": "すべてのプラットフォームと形式",
         "hero.platforms": "Windows x64 · macOS Apple Silicon · Linux x64 · Intel Mac 版はありません",
         "hero.downloadFor": "{os} 版をダウンロード",
-        "studio.caption": "ギャラリー · インスペクター · 選択リング", "studio.quiet": "モデルマネージャー →",
+        "studio.caption": "スタジオ · ジェイドテーマ", "studio.link": "機能を見る →",
         "features.overline": "機能", "features.title": "ライブラリがすること",
-        "features.sub": "すべてローカルで完結します。3 プラットフォーム向けの署名済みインストーラを配布し、ネットワークなしでも動作します。",
+        "features.sub": "すべてローカルで完結します。3 プラットフォーム向けの署名済みインストーラ、同じ 3 プラットフォーム向けの署名済み omera-cli アーカイブを配布し、ネットワークなしでも動作します。",
         "features.f1.title": "大規模ライブラリのためのギャラリー",
         "features.f1.desc": "索引化された SQLite 上の仮想グリッド。5 万点で 143.55 ミリ秒で操作可能になり、スクロールバーを動かしている間もメインスレッドの長いタスクは発生しません。カードの幅は固定で、列数だけが増減します。",
         "features.f1.meta": "5 万点 · 143.55 ミリ秒",
@@ -661,13 +737,13 @@
         "features.f3.desc": "カードを ComfyUI のキャンバスへドラッグすると、画像自身のメタデータからノードグラフが再構築されます。WebUI の PNG Info へドロップした場合も同じようにパラメータが戻ります。",
         "features.f3.meta": "OS ネイティブのドラッグ＆ドロップ",
         "features.f4.title": "スタック、タグ、スマートフォルダ",
-        "features.f4.desc": "連続生成は表紙を選べるポーカーカード風のスタックにまとまります。タグはフォルダに付き、継承は任意です。スマートフォルダは保存されたクエリで、サイドバーに件数が表示されます。",
-        "features.f4.meta": "schema v21 · 追記のみのマイグレーション",
+        "features.f4.desc": "連続生成は表紙を選べるポーカーカード風のスタックにまとまります。タグはフォルダに付き、継承は任意です。スマートフォルダは保存されたクエリで、サイドバーに件数が表示されます。評価は 0 から 5 まで、半星刻みです。",
+        "features.f4.meta": "schema v30 · 追記のみのマイグレーション",
         "features.f5.title": "端末上で動く検索",
-        "features.f5.desc": "CLIP と SigLIP の埋め込みは ONNX Runtime で端末内で計算し、WD14 による自動タグ付けもローカルです。Wi-Fi を切っても意味検索とタグ付けは動作します。",
+        "features.f5.desc": "CLIP と SigLIP 2 の埋め込みは ONNX Runtime で端末内で計算し、WD14 による自動タグ付けもローカルです。類似検索、LoRA カタログ、モデルマネージャーは Wi-Fi を切っても動作します。",
         "features.f5.meta": "ONNX Runtime · ネットワーク不要",
         "features.f6.title": "ファイルはその場に残る",
-        "features.f6.desc": "外部リンクはフォルダをその場で参照し、何もコピーしません。管理ボールトと AIGC パイプラインは取り込んだ分だけを保持します。スナップショットは VACUUM INTO ファイルとして S3 や WebDAV へ送られます。",
+        "features.f6.desc": "外部リンクはフォルダをその場で参照し、何もコピーしません。管理ボールトと AIGC パイプラインは取り込んだ分だけを保持します。スナップショットは VACUUM INTO ファイルとして S3 や WebDAV へ送られ、ファイル操作はすべてジャーナルに記録されます。",
         "features.f6.meta": "元ファイルは書き換えません",
         "ecosystem.overline": "対応", "ecosystem.title": "これらのツールが書き残すメタデータを読み取ります",
         "download.overline": "リリース", "download.title": "Omera をダウンロード",
@@ -675,46 +751,54 @@
         "download.winDesc": "Windows 10 / 11 の 64 ビット版。", "download.macDesc": "macOS 11 Big Sur 以降。",
         "download.linuxDesc": "Ubuntu、Debian、Arch、Fedora。", "download.recommended": "推奨",
         "download.allWin": "Windows の全アセット →", "download.allMac": "macOS の全アセット →", "download.allLinux": "Linux の全アセット →",
+        "download.cliTitle": "omera-cli と MCP",
+        "download.cliDesc": "デスクトップアプリを起動せずに同じライブラリを開くコマンドラインと stdio MCP サーバー。毎回のリリースで Windows、macOS、Linux 向けの署名済みアーカイブを配布します。",
+        "download.cliDownload": "omera-cli をダウンロード",
+        "download.cliGuide": "CLI と MCP ガイド",
         "download.notes": "リリースノート",
         "arch.overline": "実装", "arch.title": "構成",
-        "arch.sub": "Tauri 2 のシェル、薄い IPC アダプタ、6 つのクレートからなる Rust ワークスペース。業務ロジックはシェルに置かず、フロントエンドがファイルシステムで止まることはありません。",
-        "arch.layers": "層", "arch.layersDesc": "各行はクレートまたはディレクトリで、右側はその責務です。167 個の型付きコマンドが IPC 境界を越えます。",
+        "arch.sub": "Tauri 2 のシェル、薄い IPC アダプタ、9 つのクレートからなる Rust ワークスペース。業務ロジックはシェルに置かず、フロントエンドがファイルシステムで止まることはなく、omera-cli は同じ SQLite ライブラリを単独で開けます。",
+        "arch.layers": "層", "arch.layersDesc": "各行はクレートまたはディレクトリで、右側はその責務です。215 個の型付きコマンドが IPC 境界を越えます。",
         "shortcuts.title": "キーボード", "shortcuts.desc": "すべての操作はキーボードだけで完結し、ドラッグ専用の操作はありません。",
         "shortcuts.quickLook": "ライトボックス", "shortcuts.compare": "比較", "shortcuts.sidebar": "サイドバー",
         "shortcuts.inspector": "インスペクター", "shortcuts.search": "検索", "shortcuts.rating": "評価",
+        "shortcuts.favorite": "お気に入り",
         "shortcuts.group": "スタック統合", "shortcuts.unstack": "スタック解除", "shortcuts.selectStack": "表紙の設定",
-        "shortcuts.trash": "ゴミ箱へ移動",
+        "shortcuts.trash": "ゴミ箱へ移動", "shortcuts.help": "ショートカット一覧",
         "faq.overline": "質問", "faq.title": "回答",
         "faq.q1": "画像やプロンプトが外部へ送信されることはありますか？",
         "faq.a1": "いいえ。スキャン、メタデータ解析、サムネイル、埋め込み、データベースはすべてローカルです。通信が起きるのは、Civitai の照会、スナップショットのアップロード、更新確認など、あなたが開始した操作だけです。",
         "faq.q2": "既存のフォルダを追加すると何が起きますか？",
-        "faq.a2": "外部リンクはその場で参照し、何もコピーしません。Omera が元ファイルを移動・書き換えることはありません。取り込んだメディアと索引はアプリのデータディレクトリに置かれ、旧 Berry ライブラリは内容を確認してから取り込みます。",
+        "faq.a2": "外部リンクはその場で参照し、何もコピーしません。移動やゴミ箱への移動を指示しない限り、Omera が元ファイルを移動・書き換えることはありません。取り込んだメディアと索引はアプリのデータディレクトリに置かれ、旧 Berry ライブラリは内容を確認してから取り込みます。",
         "faq.q3": "5 万点になるとギャラリーは遅くなりますか？",
         "faq.a3": "いいえ。ギャラリーはファイルシステムの照合より前に SQLite 索引から描画し、表示中のタイルだけをデコードします。実測では 5 万点で 143.55 ミリ秒、スクロールバーを速く動かしてもメインスレッドの長いタスクはありません。",
         "faq.q4": "無料ですか。ライセンスは何ですか？",
-        "faq.a4": "Omera は Apache-2.0 です。有料版、サブスクリプション、テレメトリはありません。ソース、ブランド素材、フォントはリポジトリにあり、フォントは SIL Open Font License に従います。",
+        "faq.a4": "Omera は Apache-2.0 です。有料版、サブスクリプション、テレメトリはありません。ソース、ブランド識別、フォントはリポジトリにあり、Manrope、Geist、Geist Mono は SIL Open Font License に従います。",
+        "faq.q5": "スクリプトやエージェントからライブラリを使えますか？",
+        "faq.a5": "はい。omera-cli はターミナルから同じライブラリを開き、--json 出力と安定した終了コードを返します。omera-cli mcp は最小権限の stdio Model Context Protocol エンドポイントを提供します。どちらもデスクトップアプリの起動は不要です。",
         "footer.tagline": "AI 生成画像のためのローカル資産管理とプロンプトスタジオ。",
         "footer.product": "製品", "footer.project": "プロジェクト", "footer.legal": "法務",
         "footer.features": "機能", "footer.download": "ダウンロード", "footer.architecture": "アーキテクチャ",
         "footer.changelog": "変更履歴", "footer.releases": "リリース", "footer.issues": "課題",
         "footer.contributing": "コントリビュート", "footer.license": "Apache-2.0 ライセンス",
         "footer.privacy": "プライバシー", "footer.fonts": "フォントライセンス",
-        "footer.legalLine": "ローカル優先 · 可逆メタデータ · Apache-2.0。",
+        "footer.legalLine": "つくったものの上に、さらに築く · ローカル優先 · Apache-2.0。",
         "toast.title": "ダウンロードを開始しました"
       },
       de: {
         "nav.studio": "Studio", "nav.features": "Funktionen", "nav.download": "Download",
         "nav.architecture": "Architektur", "nav.faq": "FAQ",
-        "header.download": "Download", "lang.title": "Anzeigesprache",
-        "hero.eyebrow": "Lokal zuerst · Apache-2.0", "hero.meta": "Windows · macOS · Linux",
-        "hero.title": "Ihre KI-Bildbibliothek bleibt auf Ihrer Festplatte.",
-        "hero.lede": "Omera indiziert 100.000 generierte Bilder aus ComfyUI, WebUI, NovelAI, Fooocus und InvokeAI, liest Prompt und Parameter aus jeder gefundenen Datei und gibt den Workflow an das Werkzeug zurück, das ihn erzeugt hat. Nichts verlässt den Rechner.",
+        "header.download": "Download", "theme.toggle": "Helles oder dunkles Erscheinungsbild umschalten",
+        "lang.title": "Anzeigesprache",
+        "hero.eyebrow": "Omera by BerryUIKI", "hero.meta": "Windows · macOS · Linux",
+        "hero.title": "Bauen Sie auf dem auf, was Sie erschaffen.",
+        "hero.lede": "Omera indiziert 100.000 generierte Bilder aus ComfyUI, WebUI, NovelAI, Fooocus und InvokeAI, liest Prompt und Parameter aus jeder gefundenen Datei und gibt den Workflow an das Werkzeug zurück, das ihn erzeugt hat. Verwalten Sie mehrere Bibliotheken, arbeiten Sie offline und lassen Sie omera-cli oder einen MCP-Agenten dieselbe Bibliothek per Skript organisieren. Nichts verlässt den Rechner.",
         "hero.download": "Herunterladen", "hero.all": "Alle Plattformen und Formate",
         "hero.platforms": "Windows x64 · macOS Apple Silicon · Linux x64 · kein Intel-MacOS-Build",
         "hero.downloadFor": "Für {os} herunterladen",
-        "studio.caption": "Galerie · Inspektor · Auswahlring", "studio.quiet": "Modell-Manager →",
+        "studio.caption": "Studio · Jade-Design", "studio.link": "Die Funktionen ansehen →",
         "features.overline": "Funktionsumfang", "features.title": "Sechs Aufgaben der Bibliothek",
-        "features.sub": "Alle auf Ihrer Festplatte. Die Anwendung erscheint als signierte Installer für drei Plattformen und läuft ohne Netzwerkverbindung.",
+        "features.sub": "Alle auf Ihrer Festplatte. Signierte Installer für drei Plattformen, signierte omera-cli-Archive für dieselben drei Plattformen, und keine Netzwerkverbindung zum Betrieb.",
         "features.f1.title": "Eine Galerie für große Bibliotheken",
         "features.f1.desc": "Ein virtuelles Raster über einer indizierten SQLite-Datenbank. 143,55 ms bis zur nutzbaren Galerie bei 50.000 Bildern, ohne lange Hauptthread-Aufgaben beim Ziehen des Scrollbalkens. Karten behalten ihre Breite, das Raster fügt Spalten hinzu.",
         "features.f1.meta": "50.000 Bilder · 143,55 ms",
@@ -725,60 +809,68 @@
         "features.f3.desc": "Ziehen Sie eine Karte auf die ComfyUI-Arbeitsfläche, und der Knotengraph wird aus den Metadaten des Bildes neu aufgebaut. In WebUI PNG Info abgelegt, kommen die Parameter auf demselben Weg zurück.",
         "features.f3.meta": "systemeigenes Drag-and-Drop",
         "features.f4.title": "Stapel, Tags und Smart Folders",
-        "features.f4.desc": "Serienbilder werden zu Poker-Kartenstapeln mit gewähltem Titelbild zusammengefasst. Tags haften an Ordnern und werden nur auf Wunsch vererbt. Smart Folders sind gespeicherte Abfragen mit Live-Zählern in der Seitenleiste.",
-        "features.f4.meta": "Schema v21 · nur anhängende Migrationen",
+        "features.f4.desc": "Serienbilder werden zu Poker-Kartenstapeln mit gewähltem Titelbild zusammengefasst. Tags haften an Ordnern und werden nur auf Wunsch vererbt. Smart Folders sind gespeicherte Abfragen mit Live-Zählern in der Seitenleiste. Bewertungen laufen von null bis fünf in Halbsternschritten.",
+        "features.f4.meta": "Schema v30 · nur anhängende Migrationen",
         "features.f5.title": "Suche, die auf dem Rechner läuft",
-        "features.f5.desc": "CLIP- und SigLIP-Einbettungen laufen über ONNX Runtime auf dem Gerät, WD14-Auto-Tagging ebenfalls lokal. Semantische Suche und Tagging funktionieren auch ohne WLAN.",
+        "features.f5.desc": "CLIP- und SigLIP-2-Einbettungen laufen über ONNX Runtime auf dem Gerät, WD14-Auto-Tagging ebenfalls lokal. Ähnlichkeitssuche, LoRA-Katalog und Modell-Manager funktionieren auch ohne WLAN.",
         "features.f5.meta": "ONNX Runtime · kein Netzwerk",
         "features.f6.title": "Dateien bleiben, wo sie sind",
-        "features.f6.desc": "External Link referenziert einen Ordner an Ort und Stelle und kopiert nichts. Managed Vault und AIGC-Pipeline übernehmen nur Importiertes. Snapshots gehen als VACUUM-INTO-Dateien an S3 oder WebDAV.",
+        "features.f6.desc": "External Link referenziert einen Ordner an Ort und Stelle und kopiert nichts. Managed Vault und AIGC-Pipeline übernehmen nur Importiertes. Snapshots gehen als VACUUM-INTO-Dateien an S3 oder WebDAV, und jede Dateioperation wird protokolliert.",
         "features.f6.meta": "keine Quelldatei wird umgeschrieben",
         "ecosystem.overline": "Kompatibilität", "ecosystem.title": "Liest die Metadaten dieser Werkzeuge",
         "download.overline": "Release", "download.title": "Omera herunterladen",
-        "download.sub": "Signierte Installer für drei Plattformen. Jeder Installer hat eine .minisig-Signatur daneben. Intel-MacOS und ein tragbares ZIP werden nicht veröffentlicht.",
+        "download.sub": "Signierte Installer für drei Plattformen, jeder mit einer .minisig-Signatur daneben. Intel-MacOS und ein tragbares ZIP werden nicht veröffentlicht.",
         "download.winDesc": "Windows 10 und 11, 64 Bit.", "download.macDesc": "macOS 11 Big Sur oder neuer.",
         "download.linuxDesc": "Ubuntu, Debian, Arch und Fedora.", "download.recommended": "empfohlen",
         "download.allWin": "Alle Windows-Builds →", "download.allMac": "Alle macOS-Builds →", "download.allLinux": "Alle Linux-Builds →",
+        "download.cliTitle": "omera-cli und MCP",
+        "download.cliDesc": "Ein Kommandozeilenwerkzeug und ein stdio-MCP-Server, die dieselbe Bibliothek ohne laufende Anwendung öffnen. Signierte Archive für Windows, macOS und Linux erscheinen mit jeder Version.",
+        "download.cliDownload": "omera-cli herunterladen",
+        "download.cliGuide": "CLI- und MCP-Anleitung",
         "download.notes": "Release Notes",
         "arch.overline": "Umsetzung", "arch.title": "Wie es gebaut ist",
-        "arch.sub": "Eine Tauri-2-Hülle, schlanke IPC-Adapter und ein Rust-Workspace aus sechs Crates. Fachlogik liegt nicht in der Hülle, und das Frontend blockiert nie auf dem Dateisystem.",
-        "arch.layers": "Schichten", "arch.layersDesc": "Jede Zeile ist ein Crate oder Verzeichnis, der Text daneben nennt seine Aufgabe. 167 typisierte Befehle überqueren die IPC-Grenze.",
+        "arch.sub": "Eine Tauri-2-Hülle, schlanke IPC-Adapter und ein Rust-Workspace aus neun Crates. Fachlogik liegt nicht in der Hülle, das Frontend blockiert nie auf dem Dateisystem, und omera-cli öffnet dieselbe SQLite-Bibliothek eigenständig.",
+        "arch.layers": "Schichten", "arch.layersDesc": "Jede Zeile ist ein Crate oder Verzeichnis, der Text daneben nennt seine Aufgabe. 215 typisierte Befehle überqueren die IPC-Grenze.",
         "shortcuts.title": "Tastatur", "shortcuts.desc": "Jede Aktion ist über die Tastatur erreichbar, nichts ist reines Ziehen.",
         "shortcuts.quickLook": "Lightbox", "shortcuts.compare": "Vergleich", "shortcuts.sidebar": "Seitenleiste",
         "shortcuts.inspector": "Inspektor", "shortcuts.search": "Suche", "shortcuts.rating": "Bewertung",
+        "shortcuts.favorite": "Favorit",
         "shortcuts.group": "Stapel zusammenführen", "shortcuts.unstack": "Stapel auflösen", "shortcuts.selectStack": "Titelbild wählen",
-        "shortcuts.trash": "In den Papierkorb",
+        "shortcuts.trash": "In den Papierkorb", "shortcuts.help": "Tastenkürzel-Übersicht",
         "faq.overline": "Fragen", "faq.title": "Antworten",
         "faq.q1": "Sendet Omera Bilder oder Prompts irgendwohin?",
         "faq.a1": "Nein. Scannen, Metadatenanalyse, Miniaturbilder, Einbettungen und Datenbank sind lokal. Netzwerkanfragen entstehen nur durch Sie: eine Civitai-Abfrage, ein Snapshot-Upload oder die Update-Prüfung.",
         "faq.q2": "Was passiert mit einem vorhandenen Ordner, wenn ich ihn hinzufüge?",
-        "faq.a2": "External Link referenziert den Ordner an Ort und Stelle und kopiert nichts. Omera verschiebt oder überschreibt keine Quelldatei. Importierte Medien und der Index liegen im Datenverzeichnis der Anwendung, und eine alte Berry-Bibliothek wird vor dem Import geprüft.",
+        "faq.a2": "External Link referenziert den Ordner an Ort und Stelle und kopiert nichts. Omera verschiebt oder überschreibt keine Quelldatei, außer Sie bitten darum. Importierte Medien und der Index liegen im Datenverzeichnis der Anwendung, und eine alte Berry-Bibliothek wird vor dem Import geprüft.",
         "faq.q3": "Wird die Galerie bei 50.000 Bildern langsam?",
         "faq.a3": "Nein. Die Galerie rendert aus dem SQLite-Index, bevor ein Dateisystemabgleich beginnt, und dekodiert nur sichtbare Kacheln. Gemessen: 143,55 ms bis zur nutzbaren Galerie bei 50.000 Bildern, ohne lange Hauptthread-Aufgaben beim schnellen Ziehen des Scrollbalkens.",
         "faq.q4": "Ist es kostenlos, und unter welcher Lizenz steht es?",
-        "faq.a4": "Omera steht unter Apache-2.0, ohne Bezahlstufe, Abonnement oder Telemetrie. Quellcode, Markenmaterial und Schriften liegen im Repository; die Schriften folgen der SIL Open Font License.",
+        "faq.a4": "Omera steht unter Apache-2.0, ohne Bezahlstufe, Abonnement oder Telemetrie. Quellcode, Markenidentität und Schriften liegen im Repository; Manrope, Geist und Geist Mono folgen der SIL Open Font License.",
+        "faq.q5": "Können Skripte und Agenten meine Bibliothek nutzen?",
+        "faq.a5": "Ja. omera-cli öffnet dieselbe Bibliothek von einem Terminal mit --json-Ausgabe und stabilen Exit-Codes, und omera-cli mcp stellt einen stdio-Endpunkt für das Model Context Protocol mit minimalen Rechten bereit. Beide benötigen die laufende Desktop-App nicht.",
         "footer.tagline": "Lokale Asset-Verwaltung und Prompt-Studio für KI-generierte Bilder.",
         "footer.product": "Produkt", "footer.project": "Projekt", "footer.legal": "Rechtliches",
         "footer.features": "Funktionen", "footer.download": "Download", "footer.architecture": "Architektur",
         "footer.changelog": "Änderungsprotokoll", "footer.releases": "Releases", "footer.issues": "Issues",
         "footer.contributing": "Mitwirken", "footer.license": "Apache-2.0-Lizenz",
         "footer.privacy": "Datenschutz", "footer.fonts": "Schriftlizenzen",
-        "footer.legalLine": "Lokal zuerst · Verlustfreie Metadaten · Apache-2.0.",
+        "footer.legalLine": "Auf dem aufbauen, was Sie erschaffen · Lokal zuerst · Apache-2.0.",
         "toast.title": "Download gestartet"
       },
       fr: {
         "nav.studio": "Studio", "nav.features": "Fonctionnalités", "nav.download": "Téléchargement",
         "nav.architecture": "Architecture", "nav.faq": "FAQ",
-        "header.download": "Télécharger", "lang.title": "Langue d'affichage",
-        "hero.eyebrow": "Local d'abord · Apache-2.0", "hero.meta": "Windows · macOS · Linux",
-        "hero.title": "Votre bibliothèque d'images IA reste sur votre disque.",
-        "hero.lede": "Omera indexe 100 000 images générées par ComfyUI, WebUI, NovelAI, Fooocus et InvokeAI, lit le prompt et les paramètres dans chaque fichier trouvé, et rend le workflow à l'outil qui l'a produit. Rien ne quitte la machine.",
+        "header.download": "Télécharger", "theme.toggle": "Basculer l'apparence claire ou sombre",
+        "lang.title": "Langue d'affichage",
+        "hero.eyebrow": "Omera by BerryUIKI", "hero.meta": "Windows · macOS · Linux",
+        "hero.title": "Construisez sur ce que vous créez.",
+        "hero.lede": "Omera indexe 100 000 images générées par ComfyUI, WebUI, NovelAI, Fooocus et InvokeAI, lit le prompt et les paramètres dans chaque fichier trouvé, et rend le workflow à l'outil qui l'a produit. Gérez plusieurs bibliothèques, travaillez hors ligne, et laissez omera-cli ou un agent MCP organiser la même bibliothèque par script. Rien ne quitte la machine.",
         "hero.download": "Télécharger", "hero.all": "Toutes les plateformes et formats",
         "hero.platforms": "Windows x64 · macOS Apple Silicon · Linux x64 · pas de version Intel macOS",
         "hero.downloadFor": "Télécharger pour {os}",
-        "studio.caption": "Galerie · inspecteur · anneau de sélection", "studio.quiet": "Gestionnaire de modèles →",
+        "studio.caption": "Studio · thème Jade", "studio.link": "Découvrir les fonctionnalités →",
         "features.overline": "Capacités", "features.title": "Six choses que fait la bibliothèque",
-        "features.sub": "Toutes sur votre disque. L'application est livrée en installateurs signés pour trois plateformes et fonctionne sans réseau.",
+        "features.sub": "Toutes sur votre disque. Installateurs signés pour trois plateformes, archives omera-cli signées pour ces mêmes plateformes, et aucune connexion réseau requise pour fonctionner.",
         "features.f1.title": "Une galerie pour les grandes bibliothèques",
         "features.f1.desc": "Une grille virtuelle au-dessus d'une base SQLite indexée. 143,55 ms pour une galerie utilisable à 50 000 images, et aucune tâche longue sur le thread principal pendant un glissement de l'ascenseur. Les cartes gardent leur largeur ; la grille ajoute des colonnes.",
         "features.f1.meta": "50 000 images · 143,55 ms",
@@ -789,60 +881,68 @@
         "features.f3.desc": "Faites glisser une carte sur le canevas ComfyUI : le graphe de nœuds est reconstruit à partir des métadonnées de l'image. Déposée dans WebUI PNG Info, elle rend les paramètres de la même façon.",
         "features.f3.meta": "glisser-déposer natif",
         "features.f4.title": "Piles, étiquettes et dossiers intelligents",
-        "features.f4.desc": "Les rafales se replient en piles façon jeu de cartes avec une couverture choisie. Les étiquettes s'attachent aux dossiers et s'héritent sur demande. Les dossiers intelligents sont des requêtes enregistrées, avec des compteurs en direct dans la barre latérale.",
-        "features.f4.meta": "schéma v21 · migrations en ajout seul",
+        "features.f4.desc": "Les rafales se replient en piles façon jeu de cartes avec une couverture choisie. Les étiquettes s'attachent aux dossiers et s'héritent sur demande. Les dossiers intelligents sont des requêtes enregistrées, avec des compteurs en direct dans la barre latérale. Les notes vont de zéro à cinq par demi-étoile.",
+        "features.f4.meta": "schéma v30 · migrations en ajout seul",
         "features.f5.title": "Une recherche qui tourne sur la machine",
-        "features.f5.desc": "Les plongements CLIP et SigLIP passent par ONNX Runtime sur l'appareil, et l'étiquetage automatique WD14 reste local. La recherche sémantique et l'étiquetage fonctionnent Wi-Fi coupé.",
+        "features.f5.desc": "Les plongements CLIP et SigLIP 2 passent par ONNX Runtime sur l'appareil, et l'étiquetage automatique WD14 reste local. La recherche de similarité, le catalogue LoRA et le gestionnaire de modèles fonctionnent Wi-Fi coupé.",
         "features.f5.meta": "ONNX Runtime · aucun réseau",
         "features.f6.title": "Les fichiers restent où ils sont",
-        "features.f6.desc": "External Link référence un dossier sur place et ne copie rien. Le Managed Vault et l'AIGC Pipeline ne prennent que ce que vous importez. Les instantanés partent vers S3 ou WebDAV sous forme de fichiers VACUUM INTO.",
+        "features.f6.desc": "External Link référence un dossier sur place et ne copie rien. Le Managed Vault et l'AIGC Pipeline ne prennent que ce que vous importez. Les instantanés partent vers S3 ou WebDAV sous forme de fichiers VACUUM INTO, et chaque opération de fichier est journalisée.",
         "features.f6.meta": "aucun fichier source réécrit",
         "ecosystem.overline": "Compatibilité", "ecosystem.title": "Lit les métadonnées écrites par ces outils",
         "download.overline": "Version", "download.title": "Télécharger Omera",
-        "download.sub": "Installateurs signés pour trois plateformes. Chaque installateur a sa signature .minisig à côté. La version Intel macOS et un ZIP portable ne sont pas publiés.",
+        "download.sub": "Installateurs signés pour trois plateformes, chacun avec sa signature .minisig à côté. La version Intel macOS et un ZIP portable ne sont pas publiés.",
         "download.winDesc": "Windows 10 et 11, 64 bits.", "download.macDesc": "macOS 11 Big Sur ou version ultérieure.",
         "download.linuxDesc": "Ubuntu, Debian, Arch et Fedora.", "download.recommended": "recommandé",
         "download.allWin": "Tous les fichiers Windows →", "download.allMac": "Tous les fichiers macOS →", "download.allLinux": "Tous les fichiers Linux →",
+        "download.cliTitle": "omera-cli et MCP",
+        "download.cliDesc": "Un outil en ligne de commande et un serveur MCP stdio qui ouvrent la même bibliothèque sans l'application. Des archives signées pour Windows, macOS et Linux accompagnent chaque version.",
+        "download.cliDownload": "Télécharger omera-cli",
+        "download.cliGuide": "Guide CLI et MCP",
         "download.notes": "Notes de version",
         "arch.overline": "Implémentation", "arch.title": "Comment c'est construit",
-        "arch.sub": "Une coque Tauri 2, des adaptateurs IPC fins et un espace de travail Rust de six crates. La logique métier ne vit pas dans la coque, et le frontend ne bloque jamais sur le système de fichiers.",
-        "arch.layers": "Couches", "arch.layersDesc": "Chaque ligne est un crate ou un répertoire, et le texte à droite indique ce dont il a la charge. 167 commandes typées traversent la frontière IPC.",
+        "arch.sub": "Une coque Tauri 2, des adaptateurs IPC fins et un espace de travail Rust de neuf crates. La logique métier ne vit pas dans la coque, le frontend ne bloque jamais sur le système de fichiers, et omera-cli ouvre seul la même bibliothèque SQLite.",
+        "arch.layers": "Couches", "arch.layersDesc": "Chaque ligne est un crate ou un répertoire, et le texte à droite indique ce dont il a la charge. 215 commandes typées traversent la frontière IPC.",
         "shortcuts.title": "Clavier", "shortcuts.desc": "Chaque action est atteignable au clavier ; rien n'exige un glisser.",
         "shortcuts.quickLook": "Lightbox", "shortcuts.compare": "Comparer", "shortcuts.sidebar": "Barre latérale",
         "shortcuts.inspector": "Inspecteur", "shortcuts.search": "Rechercher", "shortcuts.rating": "Noter",
+        "shortcuts.favorite": "Favori",
         "shortcuts.group": "Fusionner les piles", "shortcuts.unstack": "Dépiler", "shortcuts.selectStack": "Couverture de pile",
-        "shortcuts.trash": "Mettre à la corbeille",
+        "shortcuts.trash": "Mettre à la corbeille", "shortcuts.help": "Guide des raccourcis",
         "faq.overline": "Questions", "faq.title": "Réponses",
         "faq.q1": "Omera envoie-t-il mes images ou mes prompts quelque part ?",
         "faq.a1": "Non. L'analyse, la lecture des métadonnées, les vignettes, les plongements et la base sont locaux. Les seules requêtes réseau sont celles que vous lancez : une recherche Civitai, l'envoi d'un instantané, ou la vérification des mises à jour.",
         "faq.q2": "Que devient un dossier existant quand je l'ajoute ?",
-        "faq.a2": "External Link référence le dossier sur place et ne copie rien. Omera ne déplace ni ne réécrit un fichier source. Les médias importés et l'index vivent dans le répertoire de données de l'application, et une ancienne bibliothèque Berry est examinée avant tout import.",
+        "faq.a2": "External Link référence le dossier sur place et ne copie rien. Omera ne déplace ni ne réécrit un fichier source sauf si vous le demandez. Les médias importés et l'index vivent dans le répertoire de données de l'application, et une ancienne bibliothèque Berry est examinée avant tout import.",
         "faq.q3": "La galerie ralentit-elle à 50 000 images ?",
         "faq.a3": "Non. La galerie rend depuis l'index SQLite avant tout rapprochement avec le système de fichiers, et ne décode que les vignettes visibles. Mesuré : 143,55 ms pour une galerie utilisable à 50 000 images, sans tâche longue sur le thread principal pendant un glissement rapide.",
         "faq.q4": "Est-ce gratuit, et sous quelle licence ?",
-        "faq.a4": "Omera est sous Apache-2.0, sans offre payante, sans abonnement et sans télémétrie. Le code, les éléments de marque et les polices sont dans le dépôt ; les polices suivent la SIL Open Font License.",
+        "faq.a4": "Omera est sous Apache-2.0, sans offre payante, sans abonnement et sans télémétrie. Le code, l'identité de marque et les polices sont dans le dépôt ; Manrope, Geist et Geist Mono suivent la SIL Open Font License.",
+        "faq.q5": "Les scripts et les agents peuvent-ils utiliser ma bibliothèque ?",
+        "faq.a5": "Oui. omera-cli ouvre la même bibliothèque depuis un terminal avec une sortie --json et des codes de sortie stables, et omera-cli mcp expose un point d'accès stdio Model Context Protocol aux droits minimaux. Ni l'un ni l'autre n'a besoin de l'application de bureau.",
         "footer.tagline": "Gestion locale d'actifs et studio de prompts pour les images générées par IA.",
         "footer.product": "Produit", "footer.project": "Projet", "footer.legal": "Mentions légales",
         "footer.features": "Fonctionnalités", "footer.download": "Téléchargement", "footer.architecture": "Architecture",
         "footer.changelog": "Journal des modifications", "footer.releases": "Versions", "footer.issues": "Tickets",
         "footer.contributing": "Contribuer", "footer.license": "Licence Apache-2.0",
         "footer.privacy": "Confidentialité", "footer.fonts": "Licences de polices",
-        "footer.legalLine": "Local d'abord · Métadonnées sans perte · Apache-2.0.",
+        "footer.legalLine": "Construisez sur ce que vous créez · Local d'abord · Apache-2.0.",
         "toast.title": "Téléchargement lancé"
       },
       es: {
         "nav.studio": "Estudio", "nav.features": "Funciones", "nav.download": "Descarga",
         "nav.architecture": "Arquitectura", "nav.faq": "Preguntas",
-        "header.download": "Descargar", "lang.title": "Idioma de la interfaz",
-        "hero.eyebrow": "Local primero · Apache-2.0", "hero.meta": "Windows · macOS · Linux",
-        "hero.title": "Tu biblioteca de imágenes IA se queda en tu disco.",
-        "hero.lede": "Omera indexa 100.000 imágenes generadas por ComfyUI, WebUI, NovelAI, Fooocus e InvokeAI, lee el prompt y los parámetros de cada archivo que encuentra y devuelve el flujo de trabajo a la herramienta que lo creó. Nada sale del equipo.",
+        "header.download": "Descargar", "theme.toggle": "Cambiar entre apariencia clara y oscura",
+        "lang.title": "Idioma de la interfaz",
+        "hero.eyebrow": "Omera by BerryUIKI", "hero.meta": "Windows · macOS · Linux",
+        "hero.title": "Construye sobre lo que creas.",
+        "hero.lede": "Omera indexa 100.000 imágenes generadas por ComfyUI, WebUI, NovelAI, Fooocus e InvokeAI, lee el prompt y los parámetros de cada archivo que encuentra y devuelve el flujo de trabajo a la herramienta que lo creó. Gestiona varias bibliotecas, trabaja sin conexión y deja que omera-cli o un agente MCP organicen la misma biblioteca mediante scripts. Nada sale del equipo.",
         "hero.download": "Descargar", "hero.all": "Todas las plataformas y formatos",
         "hero.platforms": "Windows x64 · macOS Apple Silicon · Linux x64 · sin versión para Intel macOS",
         "hero.downloadFor": "Descargar para {os}",
-        "studio.caption": "Galería · inspector · anillo de selección", "studio.quiet": "Gestor de modelos →",
+        "studio.caption": "Estudio · tema Jade", "studio.link": "Explora las funciones →",
         "features.overline": "Capacidades", "features.title": "Seis cosas que hace la biblioteca",
-        "features.sub": "Todas en tu disco. La aplicación se distribuye como instaladores firmados para tres plataformas y funciona sin conexión de red.",
+        "features.sub": "Todas en tu disco. Instaladores firmados para tres plataformas, archivos omera-cli firmados para esas mismas tres plataformas y sin necesidad de conexión de red para funcionar.",
         "features.f1.title": "Una galería para bibliotecas grandes",
         "features.f1.desc": "Una cuadrícula virtual sobre una base SQLite indexada. 143,55 ms hasta una galería usable con 50.000 imágenes y ninguna tarea larga en el hilo principal al arrastrar la barra de desplazamiento. Las tarjetas conservan su ancho; la cuadrícula añade columnas.",
         "features.f1.meta": "50.000 imágenes · 143,55 ms",
@@ -853,45 +953,52 @@
         "features.f3.desc": "Arrastra una tarjeta al lienzo de ComfyUI y el grafo de nodos se reconstruye desde los metadatos de la propia imagen. Si la sueltas en WebUI PNG Info, los parámetros vuelven del mismo modo.",
         "features.f3.meta": "arrastrar y soltar nativo",
         "features.f4.title": "Pilas, etiquetas y carpetas inteligentes",
-        "features.f4.desc": "Las ráfagas se pliegan en pilas tipo baraja con una portada elegida. Las etiquetas se adhieren a carpetas y se heredan solo si se pide. Las carpetas inteligentes son consultas guardadas, con recuentos en vivo en la barra lateral.",
-        "features.f4.meta": "esquema v21 · migraciones solo aditivas",
+        "features.f4.desc": "Las ráfagas se pliegan en pilas tipo baraja con una portada elegida. Las etiquetas se adhieren a carpetas y se heredan solo si se pide. Las carpetas inteligentes son consultas guardadas, con recuentos en vivo en la barra lateral. Las valoraciones van de cero a cinco en pasos de media estrella.",
+        "features.f4.meta": "esquema v30 · migraciones solo aditivas",
         "features.f5.title": "Búsqueda que se ejecuta en el equipo",
-        "features.f5.desc": "Los embeddings CLIP y SigLIP corren con ONNX Runtime en el dispositivo, y el etiquetado automático WD14 también es local. La búsqueda semántica y el etiquetado siguen funcionando sin Wi-Fi.",
+        "features.f5.desc": "Los embeddings CLIP y SigLIP 2 corren con ONNX Runtime en el dispositivo, y el etiquetado automático WD14 también es local. La búsqueda por similitud, el catálogo LoRA y el gestor de modelos siguen funcionando sin Wi-Fi.",
         "features.f5.meta": "ONNX Runtime · sin red",
         "features.f6.title": "Los archivos se quedan donde están",
-        "features.f6.desc": "External Link referencia una carpeta en su sitio y no copia nada. Managed Vault y el pipeline AIGC solo toman lo que importas. Las copias se envían a S3 o WebDAV como archivos VACUUM INTO.",
+        "features.f6.desc": "External Link referencia una carpeta en su sitio y no copia nada. Managed Vault y el pipeline AIGC solo toman lo que importas. Las copias se envían a S3 o WebDAV como archivos VACUUM INTO, y cada operación de archivo se registra en un diario.",
         "features.f6.meta": "ningún archivo de origen se reescribe",
         "ecosystem.overline": "Compatibilidad", "ecosystem.title": "Lee los metadatos que escriben estas herramientas",
         "download.overline": "Versión", "download.title": "Descargar Omera",
-        "download.sub": "Instaladores firmados para tres plataformas. Cada instalador tiene su firma .minisig al lado. La versión para Intel macOS y un ZIP portátil no se publican.",
+        "download.sub": "Instaladores firmados para tres plataformas, cada uno con su firma .minisig al lado. La versión para Intel macOS y un ZIP portátil no se publican.",
         "download.winDesc": "Windows 10 y 11, 64 bits.", "download.macDesc": "macOS 11 Big Sur o posterior.",
         "download.linuxDesc": "Ubuntu, Debian, Arch y Fedora.", "download.recommended": "recomendado",
         "download.allWin": "Todos los archivos de Windows →", "download.allMac": "Todos los archivos de macOS →", "download.allLinux": "Todos los archivos de Linux →",
+        "download.cliTitle": "omera-cli y MCP",
+        "download.cliDesc": "Una herramienta de línea de comandos y un servidor MCP stdio que abren la misma biblioteca sin la aplicación. Archivos firmados para Windows, macOS y Linux acompañan cada versión.",
+        "download.cliDownload": "Descargar omera-cli",
+        "download.cliGuide": "Guía de CLI y MCP",
         "download.notes": "Notas de la versión",
         "arch.overline": "Implementación", "arch.title": "Cómo está construido",
-        "arch.sub": "Un armazón Tauri 2, adaptadores IPC finos y un espacio de trabajo Rust de seis crates. La lógica de negocio no vive en el armazón y el frontend nunca se bloquea en el sistema de archivos.",
-        "arch.layers": "Capas", "arch.layersDesc": "Cada fila es un crate o un directorio, y el texto de al lado indica qué posee. 167 comandos tipados cruzan la frontera IPC.",
+        "arch.sub": "Un armazón Tauri 2, adaptadores IPC finos y un espacio de trabajo Rust de nueve crates. La lógica de negocio no vive en el armazón, el frontend nunca se bloquea en el sistema de archivos y omera-cli abre por sí solo la misma biblioteca SQLite.",
+        "arch.layers": "Capas", "arch.layersDesc": "Cada fila es un crate o un directorio, y el texto de al lado indica qué posee. 215 comandos tipados cruzan la frontera IPC.",
         "shortcuts.title": "Teclado", "shortcuts.desc": "Toda acción se alcanza con el teclado; nada exige arrastrar.",
         "shortcuts.quickLook": "Visor", "shortcuts.compare": "Comparar", "shortcuts.sidebar": "Barra lateral",
         "shortcuts.inspector": "Inspector", "shortcuts.search": "Buscar", "shortcuts.rating": "Valorar",
+        "shortcuts.favorite": "Favorito",
         "shortcuts.group": "Unir pilas", "shortcuts.unstack": "Deshacer pila", "shortcuts.selectStack": "Portada de pila",
-        "shortcuts.trash": "Mover a la papelera",
+        "shortcuts.trash": "Mover a la papelera", "shortcuts.help": "Guía de atajos",
         "faq.overline": "Preguntas", "faq.title": "Respuestas",
         "faq.q1": "¿Omera envía mis imágenes o prompts a algún sitio?",
         "faq.a1": "No. El escaneo, el análisis de metadatos, las miniaturas, los embeddings y la base de datos son locales. Las únicas peticiones de red son las que inicias tú: una consulta a Civitai, la subida de una copia o la comprobación de actualizaciones.",
         "faq.q2": "¿Qué pasa con una carpeta existente al añadirla?",
-        "faq.a2": "External Link referencia la carpeta en su sitio y no copia nada. Omera nunca mueve ni reescribe un archivo de origen. Los medios importados y el índice viven en el directorio de datos de la aplicación, y una biblioteca Berry antigua se revisa antes de importar nada.",
+        "faq.a2": "External Link referencia la carpeta en su sitio y no copia nada. Omera nunca mueve ni reescribe un archivo de origen salvo que se lo pidas. Los medios importados y el índice viven en el directorio de datos de la aplicación, y una biblioteca Berry antigua se revisa antes de importar nada.",
         "faq.q3": "¿La galería se ralentiza con 50.000 imágenes?",
         "faq.a3": "No. La galería se dibuja desde el índice SQLite antes de cualquier reconciliación con el sistema de archivos y solo decodifica las tarjetas visibles. Medido: 143,55 ms hasta una galería usable con 50.000 imágenes, sin tareas largas en el hilo principal al arrastrar la barra rápidamente.",
         "faq.q4": "¿Es gratis y bajo qué licencia?",
-        "faq.a4": "Omera es Apache-2.0, sin nivel de pago, sin suscripción y sin telemetría. El código, los recursos de marca y las fuentes están en el repositorio; las fuentes siguen la SIL Open Font License.",
+        "faq.a4": "Omera es Apache-2.0, sin nivel de pago, sin suscripción y sin telemetría. El código, la identidad de marca y las fuentes están en el repositorio; Manrope, Geist y Geist Mono siguen la SIL Open Font License.",
+        "faq.q5": "¿Pueden los scripts y agentes usar mi biblioteca?",
+        "faq.a5": "Sí. omera-cli abre la misma biblioteca desde una terminal con salida --json y códigos de salida estables, y omera-cli mcp sirve un extremo stdio de Model Context Protocol con privilegios mínimos. Ninguno necesita la aplicación de escritorio en marcha.",
         "footer.tagline": "Gestión local de recursos y estudio de prompts para imágenes generadas por IA.",
         "footer.product": "Producto", "footer.project": "Proyecto", "footer.legal": "Legal",
         "footer.features": "Funciones", "footer.download": "Descarga", "footer.architecture": "Arquitectura",
         "footer.changelog": "Registro de cambios", "footer.releases": "Versiones", "footer.issues": "Incidencias",
         "footer.contributing": "Colaborar", "footer.license": "Licencia Apache-2.0",
         "footer.privacy": "Privacidad", "footer.fonts": "Licencias de fuentes",
-        "footer.legalLine": "Local primero · Metadatos sin pérdida · Apache-2.0.",
+        "footer.legalLine": "Construye sobre lo que creas · Local primero · Apache-2.0.",
         "toast.title": "Descarga iniciada"
       }
     };
@@ -905,6 +1012,8 @@
 
     const langButton = document.getElementById("langButton");
     const langMenu = document.getElementById("langMenu");
+    const themeButton = document.getElementById("themeButton");
+    const themeMedia = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 
     langButton.addEventListener("click", (event) => {
       event.stopPropagation();
@@ -921,6 +1030,41 @@
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") langMenu.dataset.open = "false";
     });
+
+    function currentTheme() {
+      return document.documentElement.dataset.omeraTheme === "dark" ? "dark" : "light";
+    }
+
+    function applyTheme(theme, persist) {
+      const value = theme === "dark" ? "dark" : "light";
+      document.documentElement.dataset.omeraTheme = value;
+      if (persist) {
+        try { localStorage.setItem("omera_site_theme", value); } catch { /* storage blocked */ }
+      }
+      if (themeButton) {
+        const label = STRINGS[currentLang]["theme.toggle"] || "Switch light or dark appearance";
+        themeButton.setAttribute("aria-pressed", String(value === "dark"));
+        themeButton.setAttribute("aria-label", label);
+        themeButton.setAttribute("title", label);
+      }
+      for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+        meta.setAttribute("content", value === "dark" ? "#111111" : "#FAFAFA");
+      }
+    }
+
+    function toggleTheme() {
+      applyTheme(currentTheme() === "dark" ? "light" : "dark", true);
+    }
+
+    if (themeMedia) {
+      const followSystem = () => {
+        let saved = null;
+        try { saved = localStorage.getItem("omera_site_theme"); } catch { /* storage blocked */ }
+        if (saved !== "light" && saved !== "dark") applyTheme(themeMedia.matches ? "dark" : "light", false);
+      };
+      if (themeMedia.addEventListener) themeMedia.addEventListener("change", followSystem);
+      else if (themeMedia.addListener) themeMedia.addListener(followSystem);
+    }
 
     function setLang(lang) {
       if (!STRINGS[lang]) lang = "en";
@@ -941,6 +1085,7 @@
 
       langMenu.dataset.open = "false";
       langButton.setAttribute("aria-expanded", "false");
+      applyTheme(currentTheme(), false);
       updateSmartDownload();
     }
 
@@ -948,12 +1093,12 @@
       const ua = navigator.userAgent.toLowerCase();
       const platform = (navigator.userAgentData?.platform || navigator.platform || "").toLowerCase();
       if (platform.includes("mac") || ua.includes("macintosh")) {
-        return { key: "macos", name: "macOS", extension: ".dmg" };
+        return { key: "macos", name: "macOS", extension: ".dmg", cli: "-macos-aarch64.zip" };
       }
       if (platform.includes("linux") || ua.includes("linux")) {
-        return { key: "linux", name: "Linux", extension: ".AppImage" };
+        return { key: "linux", name: "Linux", extension: ".AppImage", cli: "-linux-x64.zip" };
       }
-      return { key: "windows", name: "Windows", extension: ".msi" };
+      return { key: "windows", name: "Windows", extension: ".msi", cli: "-windows-x64.zip" };
     }
 
     function assetFor(extension) {
@@ -981,6 +1126,13 @@
     function handleSmartDownload(event) {
       const platform = detectPlatform();
       const asset = assetFor(platform.extension) || assetFor(platform.extension === ".msi" ? ".exe" : ".tar.gz");
+      if (!asset) return;
+      handleAssetDownload(event, { getAttribute: () => asset.browser_download_url });
+    }
+
+    function handleCliDownload(event, element) {
+      const platform = detectPlatform();
+      const asset = releaseAssets.find((candidate) => candidate.name.startsWith("omera-cli-") && candidate.name.endsWith(platform.cli));
       if (!asset) return;
       handleAssetDownload(event, { getAttribute: () => asset.browser_download_url });
     }
@@ -1057,6 +1209,7 @@
       setLang(match);
     }
 
+    applyTheme(currentTheme(), false);
     initLanguage();
     loadRelease();
   </script>
