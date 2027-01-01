@@ -1,0 +1,79 @@
+name: Deploy website
+
+# Every push to main that touches the site deploys the repository root to
+# https://omera.cuevell.com/ (the edge server sv, 43.110.49.17). The site has no
+# build step: what is in the repository is what is served.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'privacy.html'
+      - 'assets/**'
+      - 'licences/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'deploy/**'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-deploy
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run site checks
+        run: node --test tests/*.test.mjs
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure deploy key
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "${{ secrets.OMERA_DEPLOY_SSH_KEY }}" > ~/.ssh/omera_deploy
+          chmod 600 ~/.ssh/omera_deploy
+          # Pin the edge host key so the upload cannot be redirected.
+          printf '%s\n' '43.110.49.17 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKxwrsaog8PvCRR6fkEh/dlx34X8MfNstXXRgd6RGhLd' > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Publish release
+        run: |
+          release="$(date -u +%Y%m%dT%H%M%SZ)"
+          # Only the published site goes up: no .git, no tooling, no macOS junk.
+          tar -czf - \
+            --exclude='.git' --exclude='.github' --exclude='deploy' --exclude='scripts' --exclude='tests' \
+            --exclude='.DS_Store' --exclude='._*' \
+            index.html privacy.html assets licences |
+            ssh -i ~/.ssh/omera_deploy -p "${{ secrets.OMERA_DEPLOY_PORT }}" \
+              -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+              "omera-deploy@${{ secrets.OMERA_DEPLOY_HOST }}" deploy "$release"
+          echo "Published $release to https://omera.cuevell.com/"
+
+      - name: Verify the live site
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            body="$(curl -fsS https://omera.cuevell.com/ || true)"
+            if grep -q 'https://omera.cuevell.com/' <<<"$body"; then
+              echo "live site serves the current build"
+              curl -fsS -o /dev/null https://omera.cuevell.com/privacy.html
+              curl -fsS -o /dev/null https://omera.cuevell.com/assets/site.css
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "live site did not return the expected index.html" >&2
+          exit 1
